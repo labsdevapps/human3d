@@ -55,11 +55,23 @@ python "$ROOT/tools/convert_makehuman.py" "$TMP/mh/makehuman/data" "$TMP/generat
 
 CURRENT="$ROOT/app/src/main/assets/www/data/body_mesh.bin"
 GENERATED="$TMP/generated/body_mesh.bin"
-if ! cmp -s "$CURRENT" "$GENERATED"; then
-  echo "ERROR: MakeHuman base mesh differs from the app's current base mesh."
-  echo "No generated clothing data will be installed; pin the matching MakeHuman revision first."
-  exit 2
-fi
+python - "$CURRENT" "$GENERATED" <<'PY'
+import json, struct, sys
+def read(path):
+    data=open(path,'rb').read()
+    size=struct.unpack('<I',data[:4])[0]
+    header=json.loads(data[4:4+size])
+    start=4+size+header['offsets']['basePos']
+    return header, data[start:]
+old, old_pos=read(sys.argv[1])
+new, new_pos=read(sys.argv[2])
+if old['nBody'] != new['nBody']:
+    raise SystemExit('Base vertex count changed; refusing to replace model data.')
+size=old['nBody']*3*4
+if old_pos[:size] != new_pos[:size]:
+    raise SystemExit('Base vertex positions changed; refusing to replace model data.')
+print('Base mesh verified:',old['nBody'],'unchanged body vertices.')
+PY
 
 python - "$TMP/generated/clothes.bin" <<'PY'
 import json, struct, sys
@@ -73,5 +85,9 @@ print('Wearable slots:',{k:sum(1 for x in v if x['kind']==k) for k in ('suit','p
 if sum(1 for x in v if x['kind'] in ('suit','pants','shoes')) < 55:
     raise SystemExit('Wardrobe conversion produced too few wearable items.')
 PY
-cp "$TMP/generated/clothes.bin" "$ROOT/app/src/main/assets/www/data/clothes.bin"
-echo "Expanded clothes.bin installed."
+DATA="$ROOT/app/src/main/assets/www/data"
+for file in body_mesh.bin targets.bin targets.json skeleton.json skin.bin mouth.bin hair.bin clothes.bin bodies.bin; do
+  [ -f "$TMP/generated/$file" ] || { echo "Missing generated data file: $file"; exit 3; }
+  cp "$TMP/generated/$file" "$DATA/$file"
+done
+echo "Expanded wardrobe and all dependent indexed model data installed."
