@@ -18,6 +18,16 @@ const triple = (v, a, b, c) => {
   return { [a]: lo, [b]: 1 - hi - lo, [c]: hi };
 };
 
+async function loadGzip(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Veri indirilemedi: ${url} (${response.status})`);
+  if (typeof DecompressionStream === 'undefined') {
+    throw new Error('Bu tarayıcı sıkıştırılmış kıyafet verisini açmayı desteklemiyor.');
+  }
+  const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
+  return new Response(stream).arrayBuffer();
+}
+
 export async function loadData(base = 'data/') {
   const [m, t, idx, skel, skin, mo, ha, cb, bdb] = await Promise.all([
     fetch(base + 'body_mesh.bin').then(r => r.arrayBuffer()),
@@ -27,7 +37,7 @@ export async function loadData(base = 'data/') {
     fetch(base + 'skin.bin').then(r => r.arrayBuffer()),
     fetch(base + 'mouth.bin').then(r => r.arrayBuffer()),
     fetch(base + 'hair.bin').then(r => r.arrayBuffer()),
-    fetch(base + 'clothes.bin').then(r => r.arrayBuffer()),
+    loadGzip(base + 'clothes.bin.gz'),
     fetch(base + 'bodies.bin').then(r => r.arrayBuffer()),
   ]);
   // kaş + kirpik varyantları (hepsi tek dosyada; köşe = gövde yüzeyine 3 referans + ağırlık + ofset)
