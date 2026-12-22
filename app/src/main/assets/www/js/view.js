@@ -15,6 +15,9 @@ export class View {
     this.d = data;
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: true });
     r.setPixelRatio(Math.min(devicePixelRatio, 2));
+    r.outputColorSpace = THREE.SRGBColorSpace;
+    r.toneMapping = THREE.ACESFilmicToneMapping;
+    r.toneMappingExposure = 1.08;
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#1c2128');
     this.cam = new THREE.PerspectiveCamera(35, 1, 0.1, 200);
@@ -22,8 +25,14 @@ export class View {
     this.ctl.enableDamping = false; this.ctl.enablePan = true; this.ctl.screenSpacePanning = true;
     this.ctl.minPolarAngle = 0.3; this.ctl.maxPolarAngle = 1.75;
     this.ctl.addEventListener('change', () => this.draw());
-    this.scene.add(new THREE.HemisphereLight('#ffffff', '#3a3f48', 1.1));
-    const dl = new THREE.DirectionalLight('#ffffff', 1.6); dl.position.set(4, 10, 8); this.scene.add(dl);
+    // Üç noktalı stüdyo ışığı: yüz hacmini, cilt tonunu ve saç siluetini belirginleştirir.
+    this.scene.add(new THREE.HemisphereLight('#f5f1eb', '#514653', 1.25));
+    const keyLight = new THREE.DirectionalLight('#fff1e5', 2.0);
+    keyLight.position.set(-4, 8, 7); this.scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight('#c8dcff', 0.72);
+    fillLight.position.set(5, 3, 6); this.scene.add(fillLight);
+    const rimLight = new THREE.DirectionalLight('#ffffff', 1.35);
+    rimLight.position.set(1, 7, -5); this.scene.add(rimLight);
     const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 48).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ color: '#262c35' }));
     floor.position.y = -8.2; this.scene.add(floor);
@@ -82,11 +91,41 @@ export class View {
     g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4));
     g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
     this.rig = new Rig(data.skel);
-    this.matSkin = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 4 });   // gövde: cilt dokusu
-    this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0 });        // diğer parçalar: düz renk
+    // Tekrarlanabilir mikro-gözenek dokusu: ciltte plastik/parlak görünümü azaltır.
+    const detailSize = 256, detailData = new Uint8Array(detailSize * detailSize * 4);
+    const hashNoise = (x, y) => {
+      const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+      return (v - Math.floor(v)) * 2 - 1;
+    };
+    for (let y = 0; y < detailSize; y++) for (let x = 0; x < detailSize; x++) {
+      const i = (y * detailSize + x) * 4;
+      const n = hashNoise(x, y) * 0.48 + hashNoise(x >> 2, y >> 2) * 0.32 + hashNoise(x >> 4, y >> 4) * 0.20;
+      const v = Math.max(0, Math.min(255, Math.round(128 + n * 34)));
+      detailData[i] = detailData[i + 1] = detailData[i + 2] = v; detailData[i + 3] = 255;
+    }
+    this.skinDetailMap = new THREE.DataTexture(detailData, detailSize, detailSize, THREE.RGBAFormat);
+    this.skinDetailMap.wrapS = this.skinDetailMap.wrapT = THREE.RepeatWrapping;
+    this.skinDetailMap.repeat.set(3, 3);
+    this.skinDetailMap.magFilter = THREE.LinearFilter;
+    this.skinDetailMap.minFilter = THREE.LinearMipmapLinearFilter;
+    this.skinDetailMap.generateMipmaps = true;
+    this.skinDetailMap.needsUpdate = true;
+    this.matSkin = new THREE.MeshPhysicalMaterial({
+      vertexColors: true, roughness: 0.68, metalness: 0,
+      clearcoat: 0.10, clearcoatRoughness: 0.58,
+      bumpMap: this.skinDetailMap, bumpScale: 0.012,
+      polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 4
+    });
+    this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0 });
+    this.matEye = new THREE.MeshPhysicalMaterial({
+      vertexColors: true, roughness: 0.16, metalness: 0,
+      clearcoat: 1, clearcoatRoughness: 0.06
+    });
     const uvA = new Float32Array(NV * 2); uvA.set(data.expUV.subarray(0, data.nExp * 2)); g.setAttribute('uv', new THREE.BufferAttribute(uvA, 2));
-    g.addGroup(0, data.tris.length, 0); g.addGroup(data.tris.length, ix.length - data.tris.length, 1);
-    this.mesh = new THREE.SkinnedMesh(g, [this.matSkin, this.mat]); this.mesh.name = 'Human3D';
+    g.addGroup(0, data.tris.length, 0);
+    g.addGroup(data.tris.length, 2 * et.idx.length, 2); // göz küreleri: ayrı, parlak kornea benzeri yüzey
+    g.addGroup(data.tris.length + 2 * et.idx.length, ix.length - data.tris.length - 2 * et.idx.length, 1);
+    this.mesh = new THREE.SkinnedMesh(g, [this.matSkin, this.mat, this.matEye]); this.mesh.name = 'Human3D';
     this.mesh.add(this.rig.root); this.mesh.bind(this.rig.skeleton, new THREE.Matrix4());
     this.mesh.frustumCulled = false; this.scene.add(this.mesh);
     const BV = data.bodies.variants, capV = BV.reduce((a, x) => Math.max(a, x.nV), 0), capT = BV.reduce((a, x) => Math.max(a, x.nTri), 0);
