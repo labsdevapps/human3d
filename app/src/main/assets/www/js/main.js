@@ -89,6 +89,7 @@ function fillBody() {
 // Giysi seçicileri: cinsiyet kaydırıcısına göre (erkek / kadın) + unisex giysiler
 const CLOTH_NAMES = { female_elegantsuit01: 'Kadın şık takım 01', female_sportsuit01: 'Kadın spor takım 01', fedora_cocked: 'Fötr şapka (eğik)', fedora01: 'Fötr şapka 01', male_casualsuit01: 'Günlük takım 01', male_casualsuit02: 'Günlük takım 02', male_casualsuit03: 'Günlük takım 03', male_casualsuit04: 'Günlük takım 04', male_casualsuit05: 'Günlük takım 05', male_worksuit01: 'İş takımı 01', male_elegantsuit01: 'Şık takım 01', shoes02: 'Ayakkabı 02', shoes03: 'Ayakkabı 03', shoes04: 'Ayakkabı 04', shoes05: 'Ayakkabı 05', shoes06: 'Ayakkabı 06', female_casualsuit01: 'Kadın takım 01', female_casualsuit02: 'Kadın takım 02', male_casualsuit06: 'Günlük takım 06', male_shoes01: 'Erkek ayakkabı 01', 'elvs_crude_t-shirt_male': 'Basit tişört (erkek)', 'joepal_crude_t-shirt_female': 'Basit tişört (kadın)', skalldyrssuppe_tube_top_funky_colors: 'Straplez üst', 'toigo_basic_tucked_t-shirt': 'Tişört (içeri atılmış)', 'toigo_bodice-style_top': 'Korse üst', toigo_fisherman_sweater: 'Balıkçı kazağı', cortu_cargo_pants: 'Kargo pantolon', cortu_jeans_shorts: 'Kot şort', toigo_wool_pants: 'Yün pantolon', elvs_emt_uniform_jacket_female: 'Kurtarma ceketi (kadın)', elvs_emt_uniform_jacket_male: 'Kurtarma ceketi (erkek)', elvs_emt_uniform_pants_female: 'Kurtarma pantolonu (kadın)', elvs_emt_uniform_pants_male: 'Kurtarma pantolonu (erkek)', elvs_male_coveralls_1: 'Tulum (erkek)', elvs_racing_fire_suit_female1: 'Yarış tulumu (kadın)', elvs_racing_fire_suit_male1: 'Yarış tulumu (erkek)', punkduck_tennis_dress: 'Tenis elbisesi', uniform_doctor: 'Doktor önlüğü', uniform_police: 'Polis üniforması', uniform_chef: 'Aşçı kıyafeti', uniform_nurse: 'Hemşire forması', uniform_teacher: 'Öğretmen takımı', uniform_mechanic: 'Tamirci tulumu', uniform_construction: 'İnşaat tulumu', uniform_waiter: 'Garson kıyafeti', uniform_farmer: 'Çiftçi salopeti', uniform_tracksuit: 'Eşofman takımı', uniform_hat_police: 'Polis kepi', uniform_hat_hard: 'İnşaat kaskı', uniform_hat_chef: 'Aşçı şapkası' };
 const UNIFORM = /^(elvs_emt|elvs_racing|elvs_male_cover|punkduck_tennis|uniform_|adult_)/;  // mesleki kıyafetler: rastgele karakterde çıkmaz
+const RANDOM_CLOTH_EXCLUDE = /bikini|swim|swimsuit|lingerie|bra|panty|thong|micro/i;
 const CLOTH_QUALITY_BLOCKLIST = new Set(['toigo_fisherman_sweater', 'skalldyrssuppe_tube_top_funky_colors', 'cortu_cargo_pants', 'cortu_jeans_shorts', 'toigo_wool_pants', 'toigo_bodice-style_top']);
 Object.assign(CLOTH_NAMES, {
   'elvs_crude_t-shirt_male': 'Erkek basic tişört', 'joepal_crude_t-shirt_female': 'Kadın basic tişört',
@@ -104,7 +105,7 @@ Object.assign(CLOTH_NAMES, {
   punkduck_high_neck_crop_top: 'Yüksek yakalı kısa üst', punkduck_retro_top: 'Retro üst',
   punkduck_sleeveless_crop_top: 'Kolsuz kısa üst', punkduck_sleeveless_shirt: 'Kolsuz gömlek',
   punkduck_spaghetti_strap_tank_top: 'İnce askılı üst', punkduck_tube_top: 'Straplez üst',
-  punkduck_v_neck_top: 'V yaka üst', cortu_t_bar: 'T-bar ayakkabı',
+  punkduck_v_neck_top: 'V yaka üst', 'cortu_t-bar': 'T-bar ayakkabı',
   elvs_male_swim_shorts1: 'Erkek deniz şortu', elvs_male_trouser_short_1: 'Erkek günlük şort 1',
   elvs_male_trouser_short_2: 'Erkek günlük şort 2', elvs_retro_girly_shorts1: 'Retro kadın şortu',
   mindfront_male_swimming_trunks_01: 'Erkek mayo şortu 1', mindfront_male_swimming_trunks_02: 'Erkek mayo şortu 2',
@@ -616,7 +617,7 @@ const firstCloth = kind => (data.clothes.variants.find(v => v.kind === kind) || 
         const genderValue = base.gender;
         const gender = genderValue >= 50 ? 'male' : 'female';
         const clothing = kind => {
-          const list = data.clothes.variants.filter(v => v.kind === kind && !UNIFORM.test(v.name) && (v.gender === gender || v.gender === 'unisex'));
+          const list = data.clothes.variants.filter(v => v.kind === kind && !UNIFORM.test(v.name) && !RANDOM_CLOTH_EXCLUDE.test(v.name) && (v.gender === gender || v.gender === 'unisex'));
           return list.length ? randomPick(list).name : 'none';
         };
         const hairs = data.hair.variants.filter(v => v.kind === 'hair');
