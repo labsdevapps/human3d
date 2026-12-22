@@ -13,6 +13,9 @@ cleanup() {
 trap cleanup EXIT
 mkdir -p "$TMP/packs" "$TMP/unpacked" "$TMP/generated"
 
+echo "Removing legacy procedural accessory meshes..."
+find "$ROOT/tools/clothes" -mindepth 1 -maxdepth 1 -type d -name 'acc_*' -print -exec rm -rf {} +
+
 echo "Cloning the exact MakeHuman base data required by the converter..."
 timeout 600 git clone --depth 1 --filter=blob:none --sparse https://github.com/makehumancommunity/makehuman.git "$TMP/mh"
 git -C "$TMP/mh" sparse-checkout set makehuman/data/3dobjs makehuman/data/rigs makehuman/data/targets
@@ -22,7 +25,7 @@ while IFS='|' read -r pack zipname; do
   url="https://files.makehumancommunity.org/asset_packs/$pack/$zipname"
   archive="$TMP/packs/$zipname"
   echo "Downloading $pack..."
-  if ! curl --fail --location --connect-timeout 30 --max-time 300 --retry 3 --retry-delay 2 "$url" -o "$archive"; then
+  if ! curl --fail --location --connect-timeout 30 --max-time 600 --retry 3 --retry-delay 2 "$url" -o "$archive"; then
     mirror="https://files2.makehumancommunity.org/asset_packs/$pack/$zipname"
     curl --fail --location --connect-timeout 30 --max-time 300 --retry 3 --retry-delay 2 "$mirror" -o "$archive"
   fi
@@ -82,8 +85,12 @@ with open(p,'rb') as f:
 v=h['variants']
 print('Converted clothing variants:',len(v))
 print('Wearable slots:',{k:sum(1 for x in v if x['kind']==k) for k in ('suit','pants','shoes','hat')})
+accessories=[x for x in v if x['kind'].startswith('acc_')]
+print('Real accessory variants:',len(accessories),{k:sum(1 for x in accessories if x['kind']==k) for k in sorted({x['kind'] for x in accessories})})
 if sum(1 for x in v if x['kind'] in ('suit','pants','shoes')) < 55:
     raise SystemExit('Wardrobe conversion produced too few wearable items.')
+if len(accessories) < 18:
+    raise SystemExit('Real accessory conversion produced too few items; refusing to replace current data.')
 PY
 DATA="$ROOT/app/src/main/assets/www/data"
 for file in body_mesh.bin targets.bin targets.json skeleton.json skin.bin mouth.bin hair.bin clothes.bin bodies.bin; do

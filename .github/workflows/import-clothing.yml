@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - tools/clothing-packs.tsv
+      - tools/ACCESSORY_CREDITS.md
       - tools/import_clothing_assets.sh
       - tools/convert_makehuman.py
       - .github/workflows/import-clothing.yml
@@ -29,6 +30,8 @@ jobs:
           git fetch origin main
           git rebase origin/main
           git add app/src/main/assets/www/data/*.bin app/src/main/assets/www/data/*.json
+          git add -A tools/clothes
+          git add tools/ACCESSORY_CREDITS.md
           if git diff --cached --quiet; then
             echo "No clothing binary changes."
             exit 0

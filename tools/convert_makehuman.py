@@ -450,55 +450,36 @@ def read_delete(path):
     return sorted(v for v in out if v < nBody)
 FEMALE_ONLY = ('toigo_halter_dress', 'toigo_shift_dress', 'toigo_dress_with_tiered', 'toigo_bodice_dress', 'toigo_keyhole', 'toigo_camisole', 'toigo_strapless', 'toigo_cut_out', 'aethelraed_flapper', 'elvs_all_tied_up_bikini', 'elvs_bandeau_swimwear', 'joepal_plain_bra', 'punkduck_shapewear', 'elvs_camisole', 'elvs_vintage_swimwear', 'elvs_ladies_', 'elvs_lara_tank', 'elvs_retro_girly', 'elvs_ruffle_sleeve', 'mindfront_f_one_piece', 'mindfront_f_one-piece', 'punkduck_female_', 'punkduck_one_piece', 'punkduck_halterneck', 'punkduck_high_neck', 'punkduck_retro_top', 'punkduck_sleeveless_crop', 'punkduck_spaghetti', 'punkduck_tube_top', 'punkduck_v_neck', 'frankyaye_', 'toigo_long_full_skirt', 'toigo_skirt_', 'toigo_tiered_')
 ADULT_CLOTH = ('bikini', 'bra', 'panty', 'thong', 'lingerie', 'shapewear', 'micro', 'strapless', 'tube_top', 'bodice', 'cut_out', 'halter', 'camisole', 'crop_top', 'keyhole', 'lace_ruffle', 'lace_panty')
-# aksesuarlar (tools/make_acc.py): ad -> (tür, cinsiyet, yaş grupları, Türkçe ad). Yaş: b bebek 0-3, c çocuk 4-12, a yetişkin 13+
-ACC_META = {
-    'acc_sword': ('acc_weapon', 'unisex', 'a', 'Kılıç'),
-    'acc_shield': ('acc_weapon', 'unisex', 'a', 'Kalkan'),
-    'acc_bow': ('acc_weapon', 'unisex', 'a', 'Yay'),
-    'acc_axe': ('acc_weapon', 'unisex', 'a', 'Balta'),
-    'acc_staff': ('acc_weapon', 'unisex', 'a', 'Asa'),
-    'acc_stethoscope': ('acc_neck', 'unisex', 'a', 'Stetoskop'),
-    'acc_medbag': ('acc_held', 'unisex', 'a', 'Tıbbi çanta'),
-    'acc_schoolbag': ('acc_other', 'unisex', 'c', 'Okul çantası'),
-    'acc_pacifier': ('acc_other', 'unisex', 'b', 'Emzik'),
-    'acc_bib': ('acc_neck', 'unisex', 'b', 'Önlük'),
-    'acc_teddy': ('acc_held', 'unisex', 'bc', 'Oyuncak ayı'),
-    'acc_mask': ('acc_face', 'unisex', 'ca', 'Maske'),
-    'acc_headphones': ('acc_ear', 'unisex', 'ca', 'Kulaklık'),
-    'acc_scarf': ('acc_neck', 'unisex', 'ca', 'Eşarp'),
-    'acc_bracelet': ('acc_hand', 'female', 'ca', 'Bilezik'),
-    'acc_book': ('acc_held', 'unisex', 'ca', 'Kitap'),
-    'acc_cup': ('acc_held', 'unisex', 'ca', 'Bardak'),
-    'acc_sunglasses': ('acc_face', 'unisex', 'ca', 'Güneş gözlüğü'),
-    'acc_glasses': ('acc_face', 'unisex', 'ca', 'Numaralı gözlük'),
-    'acc_earring': ('acc_ear', 'female', 'a', 'Küpe'),
-    'acc_necklace': ('acc_neck', 'female', 'a', 'Kolye'),
-    'acc_watch': ('acc_hand', 'unisex', 'a', 'Saat'),
-    'acc_phone': ('acc_held', 'unisex', 'ca', 'Telefon'),
-    'acc_tablet': ('acc_held', 'unisex', 'ca', 'Tablet'),
-    'acc_backpack': ('acc_other', 'unisex', 'ca', 'Sırt çantası'),
-    'acc_diving': ('acc_face', 'unisex', 'ca', 'Dalış gözlüğü'),
-    'acc_vr': ('acc_face', 'unisex', 'a', 'VR gözlüğü'),
-    'acc_hoop': ('acc_ear', 'female', 'a', 'Halka küpe'),
-    'acc_tie': ('acc_neck', 'male', 'a', 'Kravat'),
-    'acc_bowtie': ('acc_neck', 'male', 'ca', 'Papyon'),
-    'acc_ring': ('acc_hand', 'unisex', 'a', 'Yüzük'),
-    'acc_gloves': ('acc_hand', 'unisex', 'ca', 'Eldiven'),
-    'acc_laptop': ('acc_held', 'unisex', 'a', 'Laptop'),
-    'acc_umbrella': ('acc_held', 'unisex', 'ca', 'Şemsiye'),
-    'acc_bottle': ('acc_held', 'unisex', 'b', 'Biberon'),
-    'acc_handbag': ('acc_other', 'female', 'a', 'Çanta'),
-    'acc_belt': ('acc_other', 'unisex', 'a', 'Kemer'),
-}
+# Real MakeHuman Community accessory assets; MHCLO bindings are retained.
+ACCESSORY_LABELS = {'culturalibre_doc_ock_glasses':'Klasik optik gözlük','ews_3d_glasses':'3B gözlük','frankyaye_glasses_library_male':'Erkek optik gözlük','kwnet_at_optical_glasses':'Optik çerçeve','spamrakuen_sagerfrogs_glasses_01':'Yuvarlak gözlük','spamrakuen_sagerfrogs_glasses_02':'Modern gözlük','spamrakuen_sagerfrogs_glasses_03':'Retro gözlük','spamrakuen_sagerfrogs_glasses_04':'Kalın çerçeve gözlük','spamrakuen_tbm_glasses_frames_01':'Klasik çerçeve','toigo_round_glasses_leopard':'Desenli yuvarlak gözlük','culturalibre_heroine_lightning_earrings':'Şimşek küpe','ews_hoop_earrings':'Halka küpe','ews_industrial_piercing_left_ear_':'Sol kulak piercing','ews_industrial_piercing_right_ear_':'Sağ kulak piercing','ews_septum_ring':'Septum piercing','joachip_ring_1':'Yüzük','learning_slave_collar_chain':'Zincir kolye','punkduck_lace-choker':'Dantel choker','toigo_diamond_ring_and_wedding_band':'Pırlanta alyans seti','toigo_pearl_earrings':'İnci küpe','toigo_pearl_necklace':'İnci kolye','toigo_wedding_ring':'Alyans','wolgade_diamond_ring_01':'Taşlı yüzük','culturalibre_suitcase':'Seyahat valizi','elvs_sling_purse1':'Askılı omuz çantası','mindfront_tactical_vest_female':'Kadın taktik yelek','mindfront_tactical_vest_male':'Erkek taktik yelek','punkduck_diver_scuba_rig':'Dalış ekipmanı','punkduck_electric_guitar':'Elektro gitar','punkduck_handbag01':'El çantası','punkduck_head_mirror':'El aynası','punkduck_microphone':'Mikrofon','punkduck_shopping_bag01':'Alışveriş çantası','punkduck_stethoscope':'Stetoskop','punkduck_tennis_racket':'Tenis raketi','punkduck_wireless_headset':'Kablosuz kulaklık'}
+def real_accessory_meta(name):
+ n=name.lower()
+ if any(x in n for x in ('glasses','spectacles','sunglasses','goggles','eyewear','septum','face_mask')): kind='acc_face'
+ elif any(x in n for x in ('earring','piercing','headset','headphone','earbud','ear_muff')): kind='acc_ear'
+ elif any(x in n for x in ('necklace','choker','collar_chain','stethoscope','scarf','necktie','bowtie')): kind='acc_neck'
+ elif any(x in n for x in ('ring','bracelet','bangle','watch','glove','wrist')): kind='acc_hand'
+ elif any(x in n for x in ('backpack','handbag','purse','suitcase','shopping_bag','tactical_vest','scuba_rig','belt')): kind='acc_other'
+ elif any(x in n for x in ('guitar','head_mirror','microphone','tennis_racket','phone','tablet','laptop','book','bottle','umbrella','tool')): kind='acc_held'
+ elif any(x in n for x in ('hat','cap','helmet','beanie','beret','fedora','cloche','newsboy')): kind='hat'
+ elif 'jewel' in n or 'gem' in n: kind='acc_neck'
+ else: return None
+ if any(x in n for x in ('_female','female_','heroine','ladies','woman')): gender='female'
+ elif any(x in n for x in ('_male','male_','hero_','man_')): gender='male'
+ else: gender='unisex'
+ label=ACCESSORY_LABELS.get(name)
+ if not label:
+  label=name.replace('-',' ').replace('_',' ')
+  for prefix in ('culturalibre ','frankyaye ','spamrakuen ','kwnet at ','punkduck ','mindfront ','learning ','joachip ','toigo ','ews ','elvs '):
+   if label.startswith(prefix): label=label[len(prefix):]
+  label=' '.join(w[:1].upper()+w[1:] for w in label.split())
+ return kind,gender,label
 def acc_extra(name):
-    if not name.startswith('acc_'): return {}
-    m = ACC_META.get(name)
-    if not m: raise SystemExit('ACC_META içinde yok: ' + name)
-    return {'label': m[3], 'ages': m[2]}
+ meta=real_accessory_meta(name)
+ if not meta or not meta[0].startswith('acc_'): return {}
+ return {'label':meta[2],'ages':'cba'}
 def cloth_meta(name):
-    if name.startswith('acc_'):
-        if name not in ACC_META: raise SystemExit('ACC_META içinde yok: ' + name)
-        return ACC_META[name][0], ACC_META[name][1]
+    accessory = real_accessory_meta(name)
+    if accessory: return accessory[0], accessory[1]
     if name.startswith('uniform_hat'): return 'hat', 'unisex'
     if name.startswith('uniform_'): return 'suit', 'unisex'   # tools/make_uniforms.py ile üretilen mesleki üniformalar
     if any(w in name for w in ('shoes', 'sneakers', 'sandals', 'flip_flop', 'ballet', 'flatshoe', 'flats', 'boots', 'booties', 'oxford', 'stiletto', 'overknee', 't-bar', 'maryjane')): kind = 'shoes'
