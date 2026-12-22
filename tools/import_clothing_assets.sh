@@ -82,11 +82,22 @@ p=sys.argv[1]
 with open(p,'rb') as f:
     n=struct.unpack('<I',f.read(4))[0]
     h=json.loads(f.read(n))
-v=h['variants']
-print('Converted clothing variants:',len(v))
-print('Wearable slots:',{k:sum(1 for x in v if x['kind']==k) for k in ('suit','pants','shoes','hat')})
-accessories=[x for x in v if x['kind'].startswith('acc_')]
-print('Real accessory variants:',len(accessories),{k:sum(1 for x in accessories if x['kind']==k) for k in sorted({x['kind'] for x in accessories})})
+v=h.get('variants') or []
+if not isinstance(v, list):
+    raise SystemExit('Invalid clothes.bin: variants must be a list.')
+valid=[x for x in v if isinstance(x, dict)]
+invalid=len(v)-len(valid)
+if invalid:
+    print('WARNING: skipped malformed variant records:', invalid)
+def kind_of(item):
+    value=item.get('kind')
+    return value if isinstance(value, str) else ''
+print('Converted clothing variants:',len(valid))
+print('Wearable slots:',{k:sum(1 for x in valid if kind_of(x)==k) for k in ('suit','pants','shoes','hat')})
+accessories=[x for x in valid if kind_of(x).startswith('acc_')]
+unknown=sum(1 for x in valid if not kind_of(x))
+print('Variants with missing/unknown kind:',unknown)
+print('Real accessory variants:',len(accessories),{k:sum(1 for x in accessories if kind_of(x)==k) for k in sorted({kind_of(x) for x in accessories})})
 if sum(1 for x in v if x['kind'] in ('suit','pants','shoes')) < 55:
     raise SystemExit('Wardrobe conversion produced too few wearable items.')
 if len(accessories) < 18:
