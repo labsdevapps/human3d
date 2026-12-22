@@ -395,7 +395,7 @@ def build_hair(name, folder):
     img = Image.open(glob.glob(os.path.join(folder, '*diffuse.png'))[0]).convert('RGBA'); W, H = img.size
     px = np.array(img)
     UV = np.array(ovt)
-    Sx = _scale_factors(sc)
+    Sx = np.array([abs(V[sc[a][0]][k] - V[sc[a][1]][k]) / sc[a][2] for k, a in enumerate('xyz')])
     def at(u, v): return px[min(H - 1, max(0, int((1 - v) * H))), min(W - 1, max(0, int(u * W)))]
     keep, tris_ = {}, []
     for face in of:
@@ -538,7 +538,7 @@ def build_cloth(name, folder):
     W, H = img.size
     px = np.array(img)
     UV = np.array(ovt)
-    Sx = np.array([abs(V[sc[a][0]][k] - V[sc[a][1]][k]) / sc[a][2] for k, a in enumerate('xyz')])
+    Sx = _scale_factors(sc)
     def at(u, v): return px[min(H - 1, max(0, int((1 - v) * H))), min(W - 1, max(0, int(u * W)))]
     keep, tris_ = {}, []
     for face in of:
