@@ -121,6 +121,27 @@ function bindRange(id, fn) { $(id).addEventListener('input', e => { fn(+e.target
     });
     bindRange('#age', v => { body.p.age = ageFromYears(v); });
     bindRange('#gender', v => { body.p.gender = v / 100; });
+    const REGION_CONTROLS = [
+      ['shoulders', 'regionShoulders'], ['chest', 'regionChest'], ['waist', 'regionWaist'],
+      ['hips', 'regionHips'], ['arms', 'regionArms'], ['thighs', 'regionThighs'], ['calves', 'regionCalves']
+    ];
+    const syncRegionControls = () => {
+      for (const [key, id] of REGION_CONTROLS) {
+        const value = Math.round(body.p.regions[key] ?? 50);
+        $('#' + id).value = value; $('#' + id + 'Out').textContent = value + '%';
+      }
+    };
+    for (const [key, id] of REGION_CONTROLS) {
+      $('#' + id).addEventListener('input', e => {
+        body.p.regions[key] = +e.target.value;
+        $('#' + id + 'Out').textContent = e.target.value + '%';
+        refresh(true);
+      });
+    }
+    $('#regionReset').addEventListener('click', () => {
+      for (const [key] of REGION_CONTROLS) body.p.regions[key] = 50;
+      syncRegionControls(); refresh(true);
+    });
     const BODY_PROFILES = {
       natural: { weight: 50, muscle: 50, height: 100 },
       slim: { weight: 22, muscle: 34, height: 100 },
@@ -148,6 +169,8 @@ function bindRange(id, fn) { $(id).addEventListener('input', e => { fn(+e.target
     }));
     $('#bodyReset').addEventListener('click', () => {
       body.p.weight = 0.5; body.p.muscle = 0.5; heightScale = 1;
+      for (const [key] of REGION_CONTROLS) body.p.regions[key] = 50;
+      syncRegionControls();
       $('#bodySel').value = ''; view.setBody(null); bodySide = null;
       activeBodyPreset = 'natural'; syncBodyControls(); syncBodyPreset(); refresh(true);
     });
@@ -370,7 +393,7 @@ const firstCloth = kind => (data.clothes.variants.find(v => v.kind === kind) || 
       if ((n = num(o.weight, 0, 100)) !== null) { body.p.weight = n / 100; $('#weight').value = Math.round(n); }
       if ((n = num(o.muscle, 0, 100)) !== null) { body.p.muscle = n / 100; $('#muscle').value = Math.round(n); }
       if ((n = num(o.height, 90, 110)) !== null) { heightScale = n / 100; $('#height').value = Math.round(n); $('#heightOut').textContent = Math.round(n) + '%'; }
-      activeBodyPreset = ''; syncBodyControls(); syncBodyPreset();
+      activeBodyPreset = ''; syncBodyControls(); syncBodyPreset(); syncRegionControls();
       const rc = pick(o.race, ['eu', 'as', 'af', 'mix']);
       if (rc) { body.p.race = { eu: [0, 0, 1], as: [0, 1, 0], af: [1, 0, 0], mix: [1 / 3, 1 / 3, 1 / 3] }[rc]; mark('#raceRow', rc); }
       if (o.face && typeof o.face === 'object' && !Array.isArray(o.face)) {

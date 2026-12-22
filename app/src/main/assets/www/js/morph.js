@@ -70,10 +70,48 @@ export async function loadData(base = 'data/') {
   };
 }
 
+
+const REGION_SHAPES = {
+  shoulders: { y: 0.705, sigma: 0.060, x: 0.22, z: 0.045, side: 0 },
+  chest:     { y: 0.625, sigma: 0.060, x: 0.105, z: 0.18, side: 0 },
+  waist:     { y: 0.525, sigma: 0.060, x: 0.16, z: 0.12, side: 0 },
+  hips:      { y: 0.435, sigma: 0.060, x: 0.17, z: 0.10, side: 0 },
+  arms:      { y: 0.615, sigma: 0.105, x: 0.17, z: 0.11, side: 1 },
+  thighs:    { y: 0.315, sigma: 0.095, x: 0.18, z: 0.10, side: 2 },
+  calves:    { y: 0.145, sigma: 0.075, x: 0.15, z: 0.085, side: 2 }
+};
+function makeRegionTargets(data) {
+  const { basePos, nBody } = data;
+  let minY = Infinity, maxY = -Infinity, zCenter = 0;
+  for (let i = 0; i < nBody; i++) {
+    const y = basePos[i * 3 + 1];
+    minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+    zCenter += basePos[i * 3 + 2];
+  }
+  zCenter /= nBody;
+  const height = Math.max(1e-5, maxY - minY);
+  const targets = {};
+  for (const [name, cfg] of Object.entries(REGION_SHAPES)) {
+    const delta = new Float32Array(nBody * 3);
+    for (let i = 0; i < nBody; i++) {
+      const k = i * 3, x = basePos[k], y = (basePos[k + 1] - minY) / height, z = basePos[k + 2] - zCenter;
+      let mask = Math.exp(-0.5 * ((y - cfg.y) / cfg.sigma) ** 2);
+      const ax = Math.abs(x);
+      if (cfg.side === 1) mask *= Math.max(0, Math.min(1, (ax - 0.22) / 0.32));
+      if (cfg.side === 2) mask *= Math.max(0, Math.min(1, (ax - 0.08) / 0.24));
+      delta[k] = x * cfg.x * mask;
+      delta[k + 2] = z * cfg.z * mask;
+    }
+    targets[name] = delta;
+  }
+  return targets;
+}
+
 export class Body {
   constructor(data) {
     this.d = data;
-    this.p = { gender: 0.5, age: ageFromYears(30), muscle: 0.5, weight: 0.5, race: [0, 0, 1], face: {} };   // face: özellik -> -1..1
+    this.p = { gender: 0.5, age: ageFromYears(30), muscle: 0.5, weight: 0.5, race: [0, 0, 1], face: {}, regions: { shoulders: 50, chest: 50, waist: 50, hips: 50, arms: 50, thighs: 50, calves: 50 } };
+    this.regionTargets = makeRegionTargets(data);   // face: özellik -> -1..1
     this.pos = new Float32Array(data.nKept * 3);
   }
   weights() {
@@ -100,6 +138,12 @@ export class Body {
       const e = index[name]; if (!e) continue;
       const k = w * e.scale, off = e.offset >> 1;
       for (let i = 0, n = nKept * 3; i < n; i++) pos[i] += k * targets[off + i];
+    }
+    // Bölgesel hedefler aynı gerçek gövde köşelerine delta ekler; animasyon/iskelet akışını korur.
+    for (const [name, amount] of Object.entries(this.p.regions || {})) {
+      const target = this.regionTargets[name], strength = (amount - 50) / 50;
+      if (!target || Math.abs(strength) < 1e-3) continue;
+      for (let i = 0; i < target.length; i++) pos[i] += target[i] * strength;
     }
     return pos;
   }
