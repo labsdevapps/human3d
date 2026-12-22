@@ -16,6 +16,20 @@ const FACE = [['eyesize', 'Göz boyutu'], ['eyeopen', 'Göz açıklığı'], ['e
   ['brow', 'Kaş yüksekliği'], ['nosesize', 'Burun boyutu'], ['nosewidth', 'Burun genişliği'], ['nosetip', 'Burun ucu'],
   ['mouthw', 'Ağız genişliği'], ['lips', 'Dudak kalınlığı'], ['chinw', 'Çene genişliği'], ['chinfwd', 'Çene öne çıkıklığı'],
   ['cheek', 'Yanak dolgunluğu'], ['ear', 'Kulak boyutu'], ['forehead', 'Alın yüksekliği'], ['headw', 'Kafa genişliği']];
+const FACE_GROUPS = [
+ {title:'Gözler',keys:['eyesize','eyeopen','eyedist','eyetilt']},
+ {title:'Kaşlar',keys:['brow']},
+ {title:'Burun',keys:['nosesize','nosewidth','nosetip']},
+ {title:'Ağız ve dudaklar',keys:['mouthw','lips']},
+ {title:'Çene ve yanaklar',keys:['chinw','chinfwd','cheek']},
+ {title:'Kafa oranları',keys:['ear','forehead','headw']}
+];
+const FACE_PRESETS = [
+ {id:'natural',name:'Doğal',values:{}},
+ {id:'soft',name:'Yumuşak',values:{eyesize:10,eyeopen:8,brow:8,nosesize:-7,nosewidth:-5,lips:12,cheek:18,chinw:-8,chinfwd:-5}},
+ {id:'defined',name:'Belirgin',values:{eyesize:-5,eyetilt:10,brow:-10,nosesize:7,nosewidth:-8,nosetip:8,lips:-7,chinw:14,chinfwd:16,cheek:-8,headw:-5}},
+ {id:'broad',name:'Geniş',values:{eyedist:8,nosewidth:14,mouthw:10,chinw:16,cheek:10,headw:12}}
+];
 const GROUPS = { bebek: 1, cocuk: 8, ergen: 15, yetiskin: 30, yasli: 70 };
 let body, view, raf = 0, heightScale = 1;
 
@@ -119,15 +133,41 @@ function bindRange(id, fn) { $(id).addEventListener('input', e => { fn(+e.target
       const b = document.createElement('button'); b.dataset.k = k; b.title = name; b.setAttribute('aria-label', name);
       b.style.background = hex; b.onclick = () => setEye(k); eyeRow.append(b);
     }
-    for (const [k, name] of FACE) {
-      faceBox.insertAdjacentHTML('beforeend', `<label>${name} <span id="f_${k}_o">0</span></label><input id="f_${k}" type="range" min="-100" max="100" value="0">`);
-      faceOut[k] = $('#f_' + k + '_o');
-      $('#f_' + k).addEventListener('input', e => {
-        const v = +e.target.value; body.p.face[k] = v / 100; faceOut[k].textContent = v > 0 ? '+' + v : v; refresh();
-      });
+    const presetBox = $('#facePresets');
+    let activeFacePreset = 'natural';
+    const syncPreset = () => presetBox.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.preset === activeFacePreset));
+    for (const p of FACE_PRESETS) {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.preset = p.id; b.textContent = p.name;
+      b.onclick = () => {
+        body.p.face = { ...p.values };
+        for (const [k] of FACE) { const v = p.values[k] || 0; $('#f_' + k).value = v; faceOut[k].textContent = v > 0 ? '+' + v : String(v); }
+        activeFacePreset = p.id; syncPreset(); refresh();
+      };
+      presetBox.append(b);
     }
-    faceBox.insertAdjacentHTML('beforeend', '<label>Ağız açıklığı <span id="mouth_o">0</span></label><input id="mouth" type="range" min="0" max="100" value="0">');
+    for (const group of FACE_GROUPS) {
+      const section = document.createElement('section'); section.className = 'faceGroup';
+      const head = document.createElement('div'); head.className = 'faceGroupHead';
+      const title = document.createElement('h4'); title.textContent = group.title;
+      const reset = document.createElement('button'); reset.type = 'button'; reset.className = 'faceGroupReset'; reset.textContent = 'Sıfırla';
+      head.append(title, reset); section.append(head);
+      for (const k of group.keys) {
+        const name = FACE.find(x => x[0] === k)[1];
+        section.insertAdjacentHTML('beforeend', `<label for="f_${k}">${name} <span id="f_${k}_o" role="button" tabindex="0" aria-label="${name} değerini sıfırla">0</span></label><input id="f_${k}" aria-label="${name}" type="range" min="-100" max="100" step="1" value="0">`);
+        faceOut[k] = $('#f_' + k + '_o');
+        const resetValue = () => { $('#f_' + k).value = 0; delete body.p.face[k]; faceOut[k].textContent = '0'; activeFacePreset = ''; syncPreset(); refresh(); };
+        faceOut[k].onclick = resetValue;
+        faceOut[k].onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); resetValue(); } };
+        $('#f_' + k).addEventListener('input', e => { const v = +e.target.value; body.p.face[k] = v / 100; faceOut[k].textContent = v > 0 ? '+' + v : String(v); activeFacePreset = ''; syncPreset(); refresh(); });
+      }
+      reset.onclick = () => { for (const k of group.keys) { delete body.p.face[k]; $('#f_' + k).value = 0; faceOut[k].textContent = '0'; } activeFacePreset = ''; syncPreset(); refresh(); };
+      faceBox.append(section);
+    }
+    const mouthSection = document.createElement('section'); mouthSection.className = 'faceGroup';
+    mouthSection.innerHTML = '<div class="faceGroupHead"><h4>Çene hareketi</h4><button type="button" class="faceGroupReset" id="mouthReset">Sıfırla</button></div><label for="mouth">Ağız açıklığı <span id="mouth_o">0</span></label><input id="mouth" aria-label="Ağız açıklığı" type="range" min="0" max="100" value="0">';
+    faceBox.append(mouthSection);
     $('#mouth').addEventListener('input', e => { const v = +e.target.value; $('#mouth_o').textContent = v; view.setMouth(v / 100); });
+    $('#mouthReset').onclick = () => { $('#mouth').value = 0; $('#mouth_o').textContent = '0'; view.setMouth(0); };
     // kaş + kirpik: biçim seçimi ve kaş rengi
     const hv = data.hair.variants, opts = k => '<option value="">Yok</option>' + hv.filter(x => x.kind === k).map((x, i) => `<option value="${x.name}">${i + 1}</option>`).join('');
     const hairNames = { afro01: 'Afro', bob01: 'Bob 1', bob02: 'Bob 2', braid01: 'Örgü', long01: 'Uzun', ponytail01: 'At kuyruğu', short01: 'Kısa 1', short02: 'Kısa 2', short03: 'Kısa 3', short04: 'Kısa 4' };
@@ -151,7 +191,7 @@ function bindRange(id, fn) { $(id).addEventListener('input', e => { fn(+e.target
       $('#mouth').value = 0; $('#mouth_o').textContent = '0'; view.setMouth(0);
       body.p.face = {};
       for (const [k] of FACE) { $('#f_' + k).value = 0; faceOut[k].textContent = '0'; }
-      refresh();
+      activeFacePreset = 'natural'; syncPreset(); refresh();
     };
     $('#faceFocus').onclick = () => view.focusFace();
     $('#suitSel').onchange = e => { view.setCloth('suit', e.target.value || null); if (e.target.value) { $('#pantsSel').value = ''; view.setCloth('pants', null); } };

@@ -69,6 +69,13 @@ select.chipped{display:none}
 .swName{color:var(--mut);font-size:12px;margin:2px 0 6px}
 #faceBox label span{cursor:pointer}
 #faceBox label span.nz{color:var(--acc)}
+.faceGroup{margin:8px 0 12px;padding:8px 10px 4px;border:1px solid #39424e;border-radius:12px;background:#20262e}
+.faceGroupHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.faceGroupHead h4{margin:2px 0 4px}
+.faceGroupReset{padding:5px 9px;border:1px solid #465263;border-radius:8px;background:transparent;color:#cbd5e1;font-size:11px}
+.faceGroup input[type=range]{margin:2px 0 6px}
+#facePresets{margin:6px 0 12px}
+#facePresets button{min-height:34px}
 .quick{display:flex;gap:6px;align-items:center;margin:8px 0}
 .quick button{padding:8px 10px;border:1px solid #3a424d;background:none;color:var(--fg);border-radius:10px;font-size:13px}
 .quick span{margin-left:auto;color:var(--mut);font-size:12px}
@@ -172,7 +179,9 @@ span.thumb{display:grid;place-items:center;font-size:24px}
 
   <section class="pane" data-pane="face">
     <h4>Yüz özellikleri</h4>
-    <div class="hint">Bir değere dokunursan o ayar sıfırlanır.</div>
+    <div class="hint">Kaydırıcılarla yüzü ayrıntılı biçimlendir. Değerin üzerine dokunarak tek ayarı, bölüm düğmesiyle o bölümü sıfırlayabilirsin. Yüz hedefleri simetriktir.</div>
+    <h4>Hazır yüz profilleri</h4>
+    <div class="chips" id="facePresets" aria-label="Hazır yüz profilleri"></div>
     <label>Göz rengi <span id="eyeName"></span></label>
     <div class="sw" id="eyeRow"></div>
     <div id="faceBox"></div>
