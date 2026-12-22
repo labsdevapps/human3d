@@ -370,6 +370,7 @@ const firstCloth = kind => (data.clothes.variants.find(v => v.kind === kind) || 
       if ((n = num(o.weight, 0, 100)) !== null) { body.p.weight = n / 100; $('#weight').value = Math.round(n); }
       if ((n = num(o.muscle, 0, 100)) !== null) { body.p.muscle = n / 100; $('#muscle').value = Math.round(n); }
       if ((n = num(o.height, 90, 110)) !== null) { heightScale = n / 100; $('#height').value = Math.round(n); $('#heightOut').textContent = Math.round(n) + '%'; }
+      activeBodyPreset = ''; syncBodyControls(); syncBodyPreset();
       const rc = pick(o.race, ['eu', 'as', 'af', 'mix']);
       if (rc) { body.p.race = { eu: [0, 0, 1], as: [0, 1, 0], af: [1, 0, 0], mix: [1 / 3, 1 / 3, 1 / 3] }[rc]; mark('#raceRow', rc); }
       if (o.face && typeof o.face === 'object' && !Array.isArray(o.face)) {
