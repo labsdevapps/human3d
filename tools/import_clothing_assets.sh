@@ -14,7 +14,7 @@ trap cleanup EXIT
 mkdir -p "$TMP/packs" "$TMP/unpacked" "$TMP/generated"
 
 echo "Cloning the exact MakeHuman base data required by the converter..."
-git clone --depth 1 --filter=blob:none --sparse https://github.com/makehumancommunity/makehuman.git "$TMP/mh"
+timeout 600 git clone --depth 1 --filter=blob:none --sparse https://github.com/makehumancommunity/makehuman.git "$TMP/mh"
 git -C "$TMP/mh" sparse-checkout set makehuman/data/3dobjs makehuman/data/rigs makehuman/data/targets
 
 while IFS='|' read -r pack zipname; do
@@ -22,9 +22,9 @@ while IFS='|' read -r pack zipname; do
   url="https://files.makehumancommunity.org/asset_packs/$pack/$zipname"
   archive="$TMP/packs/$zipname"
   echo "Downloading $pack..."
-  if ! curl --fail --location --retry 3 --retry-delay 2 "$url" -o "$archive"; then
+  if ! curl --fail --location --connect-timeout 30 --max-time 300 --retry 3 --retry-delay 2 "$url" -o "$archive"; then
     mirror="https://files2.makehumancommunity.org/asset_packs/$pack/$zipname"
-    curl --fail --location --retry 3 --retry-delay 2 "$mirror" -o "$archive"
+    curl --fail --location --connect-timeout 30 --max-time 300 --retry 3 --retry-delay 2 "$mirror" -o "$archive"
   fi
   mkdir -p "$TMP/unpacked/$pack"
   unzip -q "$archive" -d "$TMP/unpacked/$pack"
@@ -51,7 +51,7 @@ if [ "$count" -lt 20 ]; then
 fi
 
 python -m pip install --disable-pip-version-check numpy pillow
-python "$ROOT/tools/convert_makehuman.py" "$TMP/mh/makehuman/data" "$TMP/generated"
+timeout 900 python "$ROOT/tools/convert_makehuman.py" "$TMP/mh/makehuman/data" "$TMP/generated"
 
 CURRENT="$ROOT/app/src/main/assets/www/data/body_mesh.bin"
 GENERATED="$TMP/generated/body_mesh.bin"
