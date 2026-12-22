@@ -259,7 +259,11 @@ function bindRange(id, fn) { $(id).addEventListener('input', e => { fn(+e.target
     $('#suitSel').onchange = e => { view.setCloth('suit', e.target.value || null); if (isFullBodyCloth(e.target.value)) { $('#pantsSel').value = ''; view.setCloth('pants', null); } };
     $('#shoeSel').onchange = e => view.setCloth('shoes', e.target.value || null);
     $('#hatSel').onchange = e => view.setCloth('hat', e.target.value || null);
-    $('#pantsSel').onchange = e => view.setCloth('pants', e.target.value || null);
+    $('#pantsSel').onchange = e => {
+      // Tam vücut tulum/elbise altına ikinci bir pantolon bindirilmesin.
+      if (e.target.value && isFullBodyCloth($('#suitSel').value)) { e.target.value = ''; view.setCloth('pants', null); return; }
+      view.setCloth('pants', e.target.value || null);
+    };
     // giysi rengi: orijinal + hazir renkler (secili giysiye uygulanir, giysi degisince renk korunur)
     const CLOTH_COLORS = [['Orijinal', ''], ['Siyah', '#2a2a2e'], ['Gri', '#8d8f94'], ['Beyaz', '#f2f2f2'], ['Kırmızı', '#c0392b'], ['Pembe', '#d96fa0'], ['Mavi', '#2f6fb5'], ['Yeşil', '#3f8f4f'], ['Sarı', '#e0b830'], ['Kahve', '#7a5230']];
     for (const [kind, rowId] of [['suit', 'suitRow'], ['shoes', 'shoeRow'], ['hat', 'hatRow'], ['pants', 'pantsRow']]) {
