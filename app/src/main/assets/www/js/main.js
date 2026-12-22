@@ -104,7 +104,7 @@ Object.assign(CLOTH_NAMES, {
   punkduck_high_neck_crop_top: 'Yüksek yakalı kısa üst', punkduck_retro_top: 'Retro üst',
   punkduck_sleeveless_crop_top: 'Kolsuz kısa üst', punkduck_sleeveless_shirt: 'Kolsuz gömlek',
   punkduck_spaghetti_strap_tank_top: 'İnce askılı üst', punkduck_tube_top: 'Straplez üst',
-  punkduck_v_neck_top: 'V yaka üst',
+  punkduck_v_neck_top: 'V yaka üst', cortu_t_bar: 'T-bar ayakkabı',
   elvs_male_swim_shorts1: 'Erkek deniz şortu', elvs_male_trouser_short_1: 'Erkek günlük şort 1',
   elvs_male_trouser_short_2: 'Erkek günlük şort 2', elvs_retro_girly_shorts1: 'Retro kadın şortu',
   mindfront_male_swimming_trunks_01: 'Erkek mayo şortu 1', mindfront_male_swimming_trunks_02: 'Erkek mayo şortu 2',

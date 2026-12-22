@@ -501,13 +501,13 @@ def cloth_meta(name):
         return ACC_META[name][0], ACC_META[name][1]
     if name.startswith('uniform_hat'): return 'hat', 'unisex'
     if name.startswith('uniform_'): return 'suit', 'unisex'   # tools/make_uniforms.py ile üretilen mesleki üniformalar
-    if any(w in name for w in ('shoes', 'sneakers', 'sandals', 'flip_flop', 'balletflat', 'flatshoe', 'boots', 'booties', 'oxford', 'stiletto', 'overknee')): kind = 'shoes'
+    if any(w in name for w in ('shoes', 'sneakers', 'sandals', 'flip_flop', 'ballet', 'flatshoe', 'flats', 'boots', 'booties', 'oxford', 'stiletto', 'overknee', 't-bar', 'maryjane')): kind = 'shoes'
     elif 'fedora' in name or name.startswith('uniform_hat'): kind = 'hat'
     elif any(w in name for w in ('pants', 'shorts', 'short_', 'jeans', 'trouser', 'swimming_trunks', 'swim_shorts', 'swimwear_micro', 'skirt', 'leggings')): kind = 'pants'
     elif any(w in name for w in ('suit', 'dress', 'gown', 'skirt', 'kimono', 'tunic', 'jacket', 'coverall', 'shirt', 't-shirt', 'tee', 'polo', 'top', 'tank', 'blouse', 'camisole', 'sweater', 'cardigan', 'hoodie', 'bikini', 'swimwear', 'swimsuit', 'bodysuit', 'romper', 'bra', 'corset')): kind = 'suit'
     else: kind = None
-    if name.startswith('male_') or '_male_' in name or name.endswith('_male') or name.endswith('_male1') or 'male_coverall' in name: gender = 'male'
-    elif name.startswith('female_') or name.startswith('punkduck_female_') or name.endswith('_female') or name.endswith('_female1') or name.startswith(FEMALE_ONLY) or name == 'punkduck_tennis_dress': gender = 'female'
+    if name.startswith('male_') or '_male_' in name or name.startswith(('culturalibre_hero_', 'culturalibre_male_')) or name.endswith('_male') or name.endswith('_male1') or 'male_coverall' in name: gender = 'male'
+    elif name.startswith(('female_', 'punkduck_female_', 'culturalibre_heroine_')) or name.endswith('_female') or name.endswith('_female1') or name.startswith(FEMALE_ONLY) or name == 'punkduck_tennis_dress': gender = 'female'
     else: gender = 'unisex'
     return kind, gender
 def _obj(folder, name):
@@ -516,15 +516,39 @@ def _obj(folder, name):
     return p if _o.path.exists(p) else sorted(_g.glob(_o.path.join(folder, '*.obj')))[0]
 def _tex(folder):
     import glob as _g, os as _o
-    c = _g.glob(_o.path.join(folder, '*diffuse.png'))  # tam eslesme once
-    if not c: c = _g.glob(_o.path.join(folder, '*diffuse*.png'))
+    # Önce malzeme dosyasının açıkça belirttiği dokuyu bul.
+    for material in sorted(_g.glob(_o.path.join(folder, '*.mhmat'))):
+        for line in open(material, errors='ignore'):
+            p = line.split()
+            if len(p) > 1 and p[0].lower() in ('diffusetexture', 'diffuse_texture'):
+                candidate = _o.path.join(folder, p[1].strip('"'))
+                if _o.path.isfile(candidate): return candidate
+    c = _g.glob(_o.path.join(folder, '*diffuse.png')) + _g.glob(_o.path.join(folder, '*diffuse.jpg')) + _g.glob(_o.path.join(folder, '*diffuse.jpeg'))
+    if not c: c = _g.glob(_o.path.join(folder, '*diffuse*.png')) + _g.glob(_o.path.join(folder, '*diffuse*.jpg')) + _g.glob(_o.path.join(folder, '*diffuse*.jpeg'))
     if not c:
-        c = [f for f in _g.glob(_o.path.join(folder, '*.png')) if not any(s in _o.path.basename(f).lower() for s in ('norm', 'spec', 'nrm'))]
-    return sorted(c)[0]
+        c = [f for ext in ('*.png', '*.jpg', '*.jpeg', '*.tga') for f in _g.glob(_o.path.join(folder, ext))
+             if not any(s in _o.path.basename(f).lower() for s in ('norm', 'spec', 'nrm', 'rough', 'metal', 'opacity', 'alpha'))]
+    return sorted(c)[0] if c else None
+
+def _flat_material_color(folder):
+    import glob as _g, os as _o
+    for material in sorted(_g.glob(_o.path.join(folder, '*.mhmat'))):
+        for line in open(material, errors='ignore'):
+            p = line.split()
+            if len(p) >= 4 and p[0].lower() in ('diffusecolor', 'diffuse_color', 'diffuse'):
+                try:
+                    values = [float(x) for x in p[1:4]]
+                    if max(values) <= 1.0: values = [x * 255 for x in values]
+                    return tuple(max(0, min(255, round(x))) for x in values) + (255,)
+                except ValueError:
+                    pass
+    return (128, 128, 128, 255)
 def build_cloth(name, folder):
     ov, ovt, of = read_obj(_obj(folder, name))
     sc, rows = read_mhclo(os.path.join(folder, name + '.mhclo'))
-    img = Image.open(_tex(folder)).convert('RGBA'); W, H = img.size
+    texture = _tex(folder)
+    img = Image.open(texture).convert('RGBA') if texture else Image.new('RGBA', (1, 1), _flat_material_color(folder))
+    W, H = img.size
     px = np.array(img)
     UV = np.array(ovt)
     Sx = np.array([abs(V[sc[a][0]][k] - V[sc[a][1]][k]) / sc[a][2] for k, a in enumerate('xyz')])
