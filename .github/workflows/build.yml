@@ -2,17 +2,37 @@ name: Build Release
 on:
   push:
     branches: [main]
+    # Clothing imports are built only after the import workflow completes.
+    # Ignore all inputs/outputs that can start an import, avoiding an early APK.
+    paths-ignore:
+      - tools/clothing-packs.tsv
+      - tools/ACCESSORY_CREDITS.md
+      - tools/import_clothing_assets.sh
+      - tools/convert_makehuman.py
+      - tools/clothes/**
+      - app/src/main/assets/www/data/**
+      - .github/workflows/import-clothing.yml
+      - .github/workflows/build.yml
+  workflow_run:
+    workflows: ["Import expanded clothing wardrobe"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
+        with:
+          distribution: temurin
+          java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '9.4.1' }
+        with:
+          gradle-version: '9.4.1'
       - name: Keystore olustur
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
