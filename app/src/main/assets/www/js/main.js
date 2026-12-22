@@ -121,9 +121,36 @@ function bindRange(id, fn) { $(id).addEventListener('input', e => { fn(+e.target
     });
     bindRange('#age', v => { body.p.age = ageFromYears(v); });
     bindRange('#gender', v => { body.p.gender = v / 100; });
-    bindRange('#weight', v => { body.p.weight = v / 100; });
-    bindRange('#muscle', v => { body.p.muscle = v / 100; });
-    bindRange('#height', v => { heightScale = v / 100; $('#heightOut').textContent = v + '%'; });
+    const BODY_PROFILES = {
+      natural: { weight: 50, muscle: 50, height: 100 },
+      slim: { weight: 22, muscle: 34, height: 100 },
+      athletic: { weight: 43, muscle: 78, height: 102 },
+      strong: { weight: 58, muscle: 94, height: 103 },
+      heavy: { weight: 84, muscle: 30, height: 100 }
+    };
+    let activeBodyPreset = 'natural';
+    const syncBodyPreset = () => $('#bodyPresets').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.bodyPreset === activeBodyPreset));
+    const syncBodyControls = () => {
+      $('#weight').value = Math.round(body.p.weight * 100);
+      $('#muscle').value = Math.round(body.p.muscle * 100);
+      $('#height').value = Math.round(heightScale * 100);
+      $('#weightOut').textContent = $('#weight').value + '%';
+      $('#muscleOut').textContent = $('#muscle').value + '%';
+      $('#heightOut').textContent = $('#height').value + '%';
+    };
+    bindRange('#weight', v => { body.p.weight = v / 100; $('#weightOut').textContent = v + '%'; activeBodyPreset = ''; syncBodyPreset(); });
+    bindRange('#muscle', v => { body.p.muscle = v / 100; $('#muscleOut').textContent = v + '%'; activeBodyPreset = ''; syncBodyPreset(); });
+    bindRange('#height', v => { heightScale = v / 100; $('#heightOut').textContent = v + '%'; activeBodyPreset = ''; syncBodyPreset(); });
+    $('#bodyPresets').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      const p = BODY_PROFILES[b.dataset.bodyPreset]; if (!p) return;
+      body.p.weight = p.weight / 100; body.p.muscle = p.muscle / 100; heightScale = p.height / 100;
+      activeBodyPreset = b.dataset.bodyPreset; syncBodyControls(); syncBodyPreset(); refresh(true);
+    }));
+    $('#bodyReset').addEventListener('click', () => {
+      body.p.weight = 0.5; body.p.muscle = 0.5; heightScale = 1;
+      $('#bodySel').value = ''; view.setBody(null); bodySide = null;
+      activeBodyPreset = 'natural'; syncBodyControls(); syncBodyPreset(); refresh(true);
+    });
     $('#age').addEventListener('change', () => refresh(true));
     $('#height').addEventListener('change', () => view.fit());
     // yüz özellikleri: göz rengi + kaydırıcılar
