@@ -12,7 +12,7 @@ export const EYE_COLORS = {
   black: ['Siyah', '#2b1d16'],
 };
 
-const SEG = 24;
+const SEG = 64;
 // [kutuptan açı (derece), bölge kodu]. Aynı açı iki kez yazılırsa sert kenar olur (aralarına üçgen çizilmez).
 // kod: 0 gözbebeği, 1 iris iç, 2 iris orta, 3 iris dış, 4 iris çevresi (koyu halka), 5 göz akı
 const RINGS = [[0, 0], [12, 0], [12, 1], [19, 2], [26, 3], [29, 4], [29, 5],
@@ -47,7 +47,7 @@ export function eyeColors(t, key) {
     base.clone(),
     base.clone().multiplyScalar(0.65),
     base.clone().multiplyScalar(0.28),
-    new THREE.Color('#ece7e2'),
+    new THREE.Color('#e8dfd7'),
   ];
   const out = new Float32Array(t.n * 3);
   for (let v = 0; v < t.n; v++) {

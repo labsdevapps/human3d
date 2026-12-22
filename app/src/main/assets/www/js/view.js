@@ -92,23 +92,35 @@ export class View {
     g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
     this.rig = new Rig(data.skel);
     // Tekrarlanabilir mikro-gözenek dokusu: ciltte plastik/parlak görünümü azaltır.
-    const detailSize = 256, detailData = new Uint8Array(detailSize * detailSize * 4);
-    const hashNoise = (x, y) => {
-      const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-      return (v - Math.floor(v)) * 2 - 1;
+    // Çok ölçekli, deterministik cilt mikro dokusu: yumuşak gözenek çukurları ve ince yüzey tanesi.
+    const detailSize = 512, detailData = new Uint8Array(detailSize * detailSize * 4);
+    const hash = (x, y) => {
+      const q = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+      return q - Math.floor(q);
     };
     for (let y = 0; y < detailSize; y++) for (let x = 0; x < detailSize; x++) {
       const i = (y * detailSize + x) * 4;
-      const n = hashNoise(x, y) * 0.48 + hashNoise(x >> 2, y >> 2) * 0.32 + hashNoise(x >> 4, y >> 4) * 0.20;
-      const v = Math.max(0, Math.min(255, Math.round(128 + n * 34)));
-      detailData[i] = detailData[i + 1] = detailData[i + 2] = v; detailData[i + 3] = 255;
+      const gx = Math.floor(x / 13), gy = Math.floor(y / 13);
+      let nearest = 1;
+      for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
+        const cx = (gx + ox) * 13 + 2 + hash(gx + ox, gy + oy) * 9;
+        const cy = (gy + oy) * 13 + 2 + hash(gx + ox + 41, gy + oy + 17) * 9;
+        const dx = (x - cx) / 5.2, dy = (y - cy) / 4.1;
+        nearest = Math.min(nearest, Math.sqrt(dx * dx + dy * dy));
+      }
+      const pore = Math.exp(-nearest * nearest * 2.8);
+      const grain = (hash(x, y) - 0.5) * 0.11 + (hash(x >> 2, y >> 2) - 0.5) * 0.08;
+      const value = Math.max(0, Math.min(255, Math.round(145 - pore * 30 + grain * 255)));
+      detailData[i] = detailData[i + 1] = detailData[i + 2] = value;
+      detailData[i + 3] = 255;
     }
     this.skinDetailMap = new THREE.DataTexture(detailData, detailSize, detailSize, THREE.RGBAFormat);
     this.skinDetailMap.wrapS = this.skinDetailMap.wrapT = THREE.RepeatWrapping;
-    this.skinDetailMap.repeat.set(3, 3);
+    this.skinDetailMap.repeat.set(2.5, 2.5);
     this.skinDetailMap.magFilter = THREE.LinearFilter;
     this.skinDetailMap.minFilter = THREE.LinearMipmapLinearFilter;
     this.skinDetailMap.generateMipmaps = true;
+    this.skinDetailMap.colorSpace = THREE.NoColorSpace;
     this.skinDetailMap.needsUpdate = true;
     this.matSkin = new THREE.MeshPhysicalMaterial({
       vertexColors: true, roughness: 0.68, metalness: 0,
