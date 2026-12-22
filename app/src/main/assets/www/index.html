@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Human 3D</title>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<style>
+:root{--bg:#1c2128;--card:#262c35;--fg:#e8ecf1;--mut:#8b95a3;--acc:#4f8cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#panel{position:fixed;left:0;right:0;bottom:0;height:var(--ph,60vh);max-height:88vh;overflow:auto;overscroll-behavior:contain;background:var(--card);border-radius:18px 18px 0 0;padding:0 14px;box-shadow:0 -6px 24px #0008;transition:height .18s ease}
+#panel.drag{transition:none}
+.row{display:flex;gap:6px;margin:8px 0}.row button{flex:1;padding:9px 2px;border:1px solid #3a424d;background:none;color:var(--fg);border-radius:10px;font-size:13px}
+.row button.on{background:var(--acc);border-color:var(--acc)}
+label{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-top:10px}
+input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
+h4{margin:12px 0 0;font-size:12px;letter-spacing:.06em;color:var(--mut);text-transform:uppercase}
+#err{position:fixed;top:0;left:0;right:0;background:#a22;color:#fff;padding:8px;font-size:12px;z-index:9;white-space:pre-wrap}
+h4+.hint{color:var(--mut);font-size:12px;margin:4px 0}
+.anim{display:flex;align-items:center;gap:8px;margin:6px 0}
+.anim button{flex:1;padding:9px;border:1px solid #3a424d;background:none;color:var(--fg);border-radius:10px;font-size:14px;text-align:left}
+.anim button.on{background:var(--acc);border-color:var(--acc)}
+.anim input{width:22px;height:22px;accent-color:var(--acc)}
+#faceBox label span{color:var(--fg)}
+select{width:100%;margin:4px 0;padding:10px;border-radius:8px;border:1px solid #3a424d;background:#262c35;color:#e6e9ee;font-size:16px}
+.sw{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 2px}
+.sw button{width:36px;height:36px;border-radius:50%;border:2px solid #3a424d;padding:0}
+.sw button.on{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
+#accAll{width:100%;margin:10px 0 2px;padding:10px;border:1px solid #3a424d;background:none;color:var(--fg);border-radius:10px;font-size:13px}
+.chips button.soon{opacity:.55}
+#faceReset{width:100%;margin:10px 0 2px;padding:10px;border:1px solid #3a424d;background:none;color:var(--fg);border-radius:10px;font-size:13px}
+#export{width:100%;margin:10px 0 4px;padding:12px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-size:15px}
+#export:disabled,#exportGltf:disabled{opacity:.6}
+#toast{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));background:#222b;color:#fff;padding:10px 12px;border-radius:10px;font-size:13px;z-index:8}
+#loading{position:fixed;inset:0;display:grid;place-items:center;color:var(--mut)}
+textarea{width:100%;margin:6px 0;padding:10px;border-radius:8px;border:1px solid #3a424d;background:#1c2128;color:#e6e9ee;font:16px system-ui,sans-serif;resize:none}
+.hint{color:var(--mut);font-size:12px;margin:4px 0}
+#applyChar{width:100%;margin:6px 0 4px;padding:12px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-size:15px}
+#applyChar:disabled,#randomChar:disabled{opacity:.6}
+#randomChar{width:100%;margin:0 0 8px;padding:12px;border:1px solid #4f8cff;border-radius:10px;background:#303b4b;color:#eaf1ff;font-size:15px}
+.seg{display:flex;gap:4px;margin:0 0 6px;padding:3px;background:#1c2128;border:1px solid #3a424d;border-radius:12px}
+.seg button{flex:1;padding:7px 0;border:0;border-radius:9px;background:none;color:var(--mut);font-size:13px;transition:background .15s,color .15s}
+.seg button.on{background:var(--acc);color:#fff;box-shadow:0 1px 6px #0006}
+#head{position:sticky;top:0;z-index:3;background:var(--card);margin:0 -14px;padding:0 14px 8px;border-radius:18px 18px 0 0}
+#grip{display:block;width:100%;height:26px;border:0;background:none;padding:0;touch-action:none}
+#grip::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:#4a5360;margin:10px auto 0}
+#tabs{display:flex;flex-wrap:wrap;gap:4px;padding:3px;background:#1c2128;border:1px solid #3a424d;border-radius:12px}
+#tabs button{flex:1 1 calc(25% - 4px);padding:8px 0;border:0;border-radius:9px;background:none;color:var(--mut);font-size:13px;transition:background .15s,color .15s}
+#tabs button.on{background:var(--acc);color:#fff;box-shadow:0 1px 6px #0006}
+.pane{display:none;padding-bottom:12px}
+.pane.on{display:block}
+#foot{position:sticky;bottom:0;z-index:3;background:var(--card);margin:0 -14px;padding:8px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #323a45}
+#foot{display:flex;gap:10px}
+#foot button{flex:1;margin:0!important;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.2}
+#foot small{font-size:12px;font-weight:400;opacity:.85}
+#exportGltf{border:1px solid var(--acc);border-radius:10px;background:rgba(79,140,255,.16);color:#d6e4ff;padding:14px;font-size:16px;font-weight:600}
+#foot #export{margin:0}
+#panel.peek #foot,#panel.peek .pane{display:none}
+#cam{position:fixed;left:12px;top:64px;display:flex;flex-direction:column;gap:8px;z-index:5}
+#cam button{width:44px;height:44px;border-radius:50%;border:1px solid #3a424d;background:#262c35cc;color:var(--fg);font-size:20px;padding:0;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#cam button:active{background:var(--acc)}
+select.chipped{display:none}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;padding:8px 14px;border:1px solid #3a424d;background:none;color:var(--fg);border-radius:999px;font-size:13px;white-space:nowrap}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.swName{color:var(--mut);font-size:12px;margin:2px 0 6px}
+#faceBox label span{cursor:pointer}
+#faceBox label span.nz{color:var(--acc)}
+.quick{display:flex;gap:6px;align-items:center;margin:8px 0}
+.quick button{padding:8px 10px;border:1px solid #3a424d;background:none;color:var(--fg);border-radius:10px;font-size:13px}
+.quick span{margin-left:auto;color:var(--mut);font-size:12px}
+.anim button::before{content:"\25B6  ";font-size:11px;opacity:.7}
+.anim button.on::before{content:"\25A0  "}
+.anim button[data-id=""]::before{content:""}
+
+/* --- UX iyileştirmeleri --- */
+.pane{padding-top:6px}
+#head::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:linear-gradient(var(--card),rgba(38,44,53,0));pointer-events:none}
+#foot::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:18px;background:linear-gradient(rgba(38,44,53,0),var(--card));pointer-events:none}
+#applyChar,#randomChar{background:rgba(79,140,255,.16);border:1px solid var(--acc);color:#d6e4ff}
+#randomChar{margin:4px 0 8px;display:flex;align-items:center;justify-content:center;gap:8px}
+#export{padding:14px;font-size:16px;font-weight:600;box-shadow:0 2px 10px rgba(79,140,255,.35)}
+.anim[hidden],#animBox h4[hidden],#animEmpty[hidden]{display:none}
+.anim button{padding:11px 10px}
+.anim input{width:26px;height:26px}
+.anim button[data-id=""]::before{content:"\25A0  ";font-size:11px;opacity:.7}
+#animSearch{width:100%;margin:6px 0;padding:10px 12px;border-radius:10px;border:1px solid #3a424d;background:#1c2128;color:var(--fg);font-size:16px}
+#animNote{color:var(--fg);font-size:12.5px;margin:2px 0 6px;padding:7px 10px;background:#1c2128;border-radius:8px;line-height:1.4}
+#animEmpty{color:var(--mut);font-size:13px;padding:14px 4px;text-align:center}
+.cb{display:flex;flex-direction:column;align-items:center;gap:2px}
+.cb span{font-size:10px;color:var(--fg);text-shadow:0 1px 3px #000,0 0 6px #000}
+/* --- Yan menü --- */
+#menuBtn{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top));width:44px;height:44px;border-radius:12px;border:1px solid #3a424d;background:#262c35cc;color:var(--fg);padding:0;display:grid;place-items:center;z-index:5;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#menuBtn:active{background:var(--acc)}
+#toast{left:64px}
+#cam{top:calc(64px + env(safe-area-inset-top))}
+#shade{position:fixed;inset:0;background:#0008;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;z-index:20;touch-action:none}
+#shade.open{opacity:1;visibility:visible}
+#drawer{position:fixed;top:0;left:0;bottom:0;width:min(78vw,320px);display:flex;flex-direction:column;background:var(--card);border-right:1px solid #3a424d;border-radius:0 18px 18px 0;box-shadow:8px 0 28px #0009;transform:translateX(-105%);visibility:hidden;transition:transform .25s ease,visibility .25s;z-index:21;touch-action:pan-y;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+#drawer.open{transform:none;visibility:visible}
+#drawer.drag{transition:none}
+#drawer header{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 12px 18px;border-bottom:1px solid #323a45;font-size:16px;font-weight:600}
+#menuClose{width:40px;height:40px;border:0;border-radius:10px;background:none;color:var(--mut);font-size:20px}
+#about{flex:none;border-top:1px solid #323a45;padding:8px 12px}
+#aboutText{max-height:50vh;-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent);padding-bottom:14px;overflow-y:auto;overscroll-behavior:contain;margin:0 0 8px;font-size:12px;line-height:1.5;color:var(--mut);user-select:text}
+#aboutText p{margin:0 0 8px;overflow-wrap:anywhere}
+#aboutText b{color:var(--fg)}
+#aboutBtn{width:100%;padding:11px;border:1px solid #3a424d;border-radius:10px;background:none;color:var(--fg);font-size:14px}
+#menuBody{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px}
+/* --- Kaydedilen karakterler --- */
+#saveChar{display:grid;place-items:center}
+#menuTabs{display:flex;gap:4px;margin:10px 12px 0;padding:3px;background:#1c2128;border:1px solid #3a424d;border-radius:12px}
+#menuTabs button{flex:1;padding:8px 0;border:0;border-radius:9px;background:none;color:var(--mut);font-size:13px}
+#menuTabs button.on{background:var(--acc);color:#fff}
+.saved{display:flex;gap:6px;margin:0 0 8px}
+.savedOpen{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;padding:6px 10px 6px 6px;border:1px solid #3a424d;border-radius:12px;background:#1c2128;color:var(--fg);font-size:14px}
+.savedOpen:active{border-color:var(--acc)}
+.thumb{flex:none;width:60px;height:60px;border-radius:9px;object-fit:cover;background:#262c35}
+span.thumb{display:grid;place-items:center;font-size:24px}
+.savedText{display:flex;flex-direction:column;gap:2px;min-width:0}
+.savedOpen small{color:var(--mut);font-size:12px}
+.savedDel{min-width:44px;border:1px solid #3a424d;border-radius:12px;background:none;color:var(--mut);font-size:14px}
+.savedDel.sure{background:#a22;border-color:#a22;color:#fff}
+#savedEmpty{color:var(--mut);font-size:13px;text-align:center;padding:24px 8px;line-height:1.5}
+#savedEmpty[hidden]{display:none}
+.mpane[hidden]{display:none}
+.role{display:flex;align-items:center;gap:6px;margin:0 0 8px;padding:6px 6px 6px 12px;border:1px solid #3a424d;border-radius:12px;background:#1c2128}
+.roleName{flex:1;display:flex;flex-direction:column;gap:2px;font-size:14px;min-width:0}
+.roleName small{color:var(--mut);font-size:11px}
+.role button{position:relative;flex:none;width:64px;height:64px;border:1px solid #3a424d;border-radius:10px;background:#1c2128;color:var(--fg);padding:0;overflow:hidden}
+.role button img{display:block;width:100%;height:100%;object-fit:cover}
+.role button span{position:absolute;right:3px;bottom:1px;font-size:13px;text-shadow:0 1px 3px #000}
+.role button:active{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+</style>
+<style id="tabs-fix">
+#tabs{display:flex!important;flex-wrap:nowrap!important;gap:4px;overflow-x:auto;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:1 1 0;min-width:0;white-space:nowrap;font-size:12px!important;padding:10px 2px!important}
+</style>
+<style id="panel-pad">#panel{padding-bottom:28px}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="loading">Yükleniyor…</div>
+<div id="err" hidden></div>
+<div id="panel">
+  <div id="head">
+    <button type="button" id="grip" aria-label="Paneli sürükle veya dokun"></button>
+    <nav id="tabs"><button type="button" data-t="char" class="on">Karakter</button><button type="button" data-t="face">Yüz &amp; Saç</button><button type="button" data-t="cloth">Kıyafet</button><button type="button" data-t="move">Hareket</button><button type="button" data-t="acc">Aksesuar</button></nav>
+  </div>
+
+  <section class="pane on" data-pane="char">
+    <h4>İstediğim karakter</h4>
+    <textarea id="wish" rows="3" placeholder="Örn: 35 yaşında, kilolu, mavi gözlü, kıvırcık saçlı bir kadın. Siyah takım elbise giysin."></textarea>
+    <div class="hint">Yaş, cinsiyet, kilo, boy, göz ve saç rengi, saç modeli, yüz özellikleri ve giysiyi yazabilirsin. Yazmadıkların rastgele seçilir.</div>
+    <button id="applyChar">✨ Yazdığımdan karakteri oluştur</button>
+    <button id="randomChar"><img src="dice3d.svg" width="24" height="24" alt="">Rastgele karakter oluştur</button>
+    <div class="seg" id="sexRow"><button type="button" data-k="kiz">♀ Kadın</button><button type="button" data-k="erkek">♂ Erkek</button></div>
+    <label>Yaş <span id="yearsOut"></span></label><input id="age" type="range" min="1" max="90" value="30">
+    <label>Cinsiyet <span>kadın ↔ erkek</span></label><input id="gender" type="range" min="0" max="100" value="50">
+    <label>Kilo</label><input id="weight" type="range" min="0" max="100" value="50">
+    <label>Kas</label><input id="muscle" type="range" min="0" max="100" value="50">
+    <label>Boy ayarı <span id="heightOut">100%</span></label><input id="height" type="range" min="90" max="110" value="100">
+    <h4>Görünüm tipi</h4>
+    <div class="row" id="raceRow"><button data-k="eu">Avrupa</button><button data-k="as">Asya</button><button data-k="af">Afrika</button><button data-k="mix">Karışık</button></div>
+    <label>Vücut</label><select id="bodySel"></select>
+    <label>Ten</label><select id="skinSel"></select>
+  </section>
+
+  <section class="pane" data-pane="face">
+    <h4>Yüz özellikleri</h4>
+    <div class="hint">Bir değere dokunursan o ayar sıfırlanır.</div>
+    <label>Göz rengi <span id="eyeName"></span></label>
+    <div class="sw" id="eyeRow"></div>
+    <div id="faceBox"></div>
+    <button id="faceReset">Yüzü sıfırla</button>
+  </section>
+
+  <section class="pane" data-pane="cloth">
+    <h4>Kıyafet</h4>
+    <label>Takım</label><select id="suitSel"></select><div class="sw" id="suitRow"></div>
+    <label>Ayakkabı</label><select id="shoeSel"></select><div class="sw" id="shoeRow"></div>
+    <label>Şapka</label><select id="hatSel"></select><div class="sw" id="hatRow"></div>
+    <label>Alt (pantolon/şort)</label><select id="pantsSel"></select><div class="sw" id="pantsRow"></div>
+  </section>
+
+  <section class="pane" data-pane="move">
+    <h4>Hareket</h4>
+    <div class="hint">Önizlemek için hareketin adına dokun. Sağdaki kutuyu işaretlersen o hareket kaydedilen dosyaya eklenir.</div>
+    <input id="animSearch" type="search" placeholder="Hareket ara…" autocomplete="off" aria-label="Hareket ara">
+    <div class="quick"><button type="button" id="animAll">Hepsini seç</button><button type="button" id="animNone">Hiçbirini seçme</button><span id="animCount">0 hareket seçili</span></div>
+    <div id="animNote"></div>
+    <div id="animBox"></div>
+    <div id="animEmpty" hidden>Eşleşen hareket yok.</div>
+  </section>
+
+  <section class="pane" data-pane="acc">
+    <h4>Aksesuar</h4>
+    <div class="hint" id="accHint"></div>
+    <div class="chips" id="accTypes"></div>
+    <div class="chips" id="accItems"></div>
+    <div class="hint" id="accNote"></div>
+    <button type="button" id="accAll">Hepsini göster</button>
+  </section>
+
+  <div id="adRow" style="display:flex;gap:6px;padding:6px 12px"><button type="button" id="adFreeExp" style="flex:1;padding:9px;border:1px solid #3a424d;border-radius:10px;background:none;color:#e6e9ee;font-size:12px">Reklam izle: 10 dk serbest kaydet</button><button type="button" id="adFreeBtn" style="flex:1;padding:9px;border:1px solid #3a424d;border-radius:10px;background:none;color:#e6e9ee;font-size:12px">3 reklam = 60 dk reklamsız</button></div>
+  <div id="foot"><button id="export"><b>KAYDET</b><small>(.GLB)</small></button><button id="exportGltf"><b>KAYDET</b><small>(.GLTF)</small></button></div>
+</div>
+<div id="cam"><div class="cb"><button type="button" id="faceFocus" aria-label="Yüze odaklan" title="Yüze odaklan">◎</button><span>Yüz</span></div><div class="cb"><button type="button" id="camReset" aria-label="Kamerayı sıfırla" title="Kamerayı sıfırla">⟲</button><span>Kamera</span></div><div class="cb"><button type="button" id="saveChar" aria-label="Karakteri kaydet" title="Karakteri kaydet"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg></button><span>Kaydet</span></div></div>
+<button type="button" id="menuBtn" aria-label="Menüyü aç" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<div id="shade"></div>
+<aside id="drawer" aria-label="Menü">
+  <header>Menü<button type="button" id="menuClose" aria-label="Menüyü kapat">✕</button></header>
+  <nav id="menuTabs"><button type="button" class="on" data-m="saved">Kaydedilenler</button><button type="button" data-m="roles">Hazır karakterler</button></nav>
+  <div id="menuBody">
+    <div class="mpane" data-m="saved">
+    <div id="savedEmpty">Henüz kayıtlı karakter yok.<br>Soldaki Kaydet butonuna bas.</div>
+    <div id="savedList"></div>
+    </div>
+    <div class="mpane" data-m="roles" id="roleList" hidden></div>
+  </div>
+  <div id="about">
+    <div id="aboutText" hidden>
+      <p><b>Human 3D</b><br>3B insan karakteri oluşturma ve GLB/GLTF olarak dışa aktarma uygulaması.</p>
+      <p><b>Karakter verisi</b><br>MakeHuman (makehumancommunity.org), CC0.</p>
+      <p><b>Kıyafetler (CC BY)</b><br>Kurtarma ceketi ve pantolonu: Elvaerwyn, punkduck — CC BY 4.0<br>Erkek tulumu ve yarış tulumları: Elvaerwyn — CC BY<br>Tenis elbisesi: punkduck — CC BY 3.0<br>Kaynak: makehumancommunity.org</p>
+      <p>Bu kıyafetler uygulama için dönüştürülerek değiştirilmiştir (model biçimi ve doku renkleri).</p>
+      <p><b>Lisanslar</b><br>creativecommons.org/licenses/by/4.0/<br>creativecommons.org/licenses/by/3.0/</p>
+      <p><b>Yazılım</b><br>three.js — © Three.js Authors, MIT lisansı.</p>
+      <button type="button" id="privBtn" hidden style="width:100%;padding:10px;margin:0 0 8px;border:1px solid #3a424d;border-radius:10px;background:none;color:#e6e9ee;font-size:13px">Reklam gizliliği seçenekleri</button>
+    </div>
+    <button type="button" id="aboutBtn" aria-expanded="false" aria-controls="aboutText">ⓘ Hakkında</button>
+  </div>
+</aside>
+<div id="toast" hidden></div>
+<script src="js/i18n.js"></script>
+<script src="js/langmenu.js"></script>
+<script type="module" src="js/main.js"></script>
+<script type="module" src="js/ui.js"></script>
+<script type="module" src="js/saved.js"></script>
+<script type="module" src="js/presets.js"></script>
+<script>
+(() => {
+  const el = id => document.getElementById(id);
+  const btn = el('menuBtn'), shade = el('shade'), drawer = el('drawer');
+  const setOpen = on => {
+    drawer.classList.remove('drag'); drawer.style.transform = ''; shade.style.opacity = '';
+    drawer.classList.toggle('open', on); shade.classList.toggle('open', on);
+    btn.setAttribute('aria-expanded', on);
+  };
+  btn.onclick = () => setOpen(true);
+  el('aboutBtn').onclick = () => {
+    const text = el('aboutText'); text.hidden = !text.hidden;
+    el('aboutBtn').setAttribute('aria-expanded', !text.hidden);
+  };
+  el('menuClose').onclick = shade.onclick = () => setOpen(false);
+  // Sola kaydırınca kapanır; menü parmağı takip eder
+  let x0 = null, y0 = 0, dx = 0, t0 = 0, dragging = false;
+  for (const target of [drawer, shade]) {
+    target.addEventListener('touchstart', e => {
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; t0 = Date.now(); dragging = false;
+    }, { passive: true });
+    target.addEventListener('touchmove', e => {
+      if (x0 === null) return;
+      const x = e.touches[0].clientX - x0, y = e.touches[0].clientY - y0;
+      if (!dragging) {
+        if (Math.abs(x) < 8 && Math.abs(y) < 8) return;
+        if (-x <= Math.abs(y)) { x0 = null; return; }
+        dragging = true; drawer.classList.add('drag');
+      }
+      dx = Math.max(0, -x);
+      drawer.style.transform = 'translateX(' + -dx + 'px)';
+      shade.style.opacity = Math.max(0, 1 - dx / drawer.offsetWidth);
+    }, { passive: true });
+    const end = () => {
+      if (dragging) setOpen(!(dx > drawer.offsetWidth * 0.3 || (dx > 40 && Date.now() - t0 < 250)));
+      x0 = null; dragging = false;
+    };
+    target.addEventListener('touchend', end);
+    target.addEventListener('touchcancel', end);
+  }
+})();
+</script>
+</body>
+</html>
