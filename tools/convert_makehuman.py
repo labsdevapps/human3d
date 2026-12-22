@@ -534,7 +534,30 @@ def build_cloth(name, folder):
     ov, ovt, of = read_obj(_obj(folder, name))
     sc, rows = read_mhclo(os.path.join(folder, name + '.mhclo'))
     texture = _tex(folder)
-    img = Image.open(texture).convert('RGBA') if texture else Image.new('RGBA', (1, 1), _flat_material_color(folder))
+    img = None
+    # Community packs occasionally contain corrupt or non-image files with image extensions.
+    # Try the declared texture first, then other usable image maps before using a flat fallback.
+    candidates = ([texture] if texture else [])
+    import glob as _glob
+    for pattern in ('*.png', '*.jpg', '*.jpeg', '*.tga', '*.bmp'):
+        candidates.extend(sorted(_glob.glob(os.path.join(folder, pattern))))
+    seen = set()
+    for candidate in candidates:
+        if not candidate or candidate in seen:
+            continue
+        seen.add(candidate)
+        try:
+            with Image.open(candidate) as source:
+                source.load()
+                img = source.convert('RGBA')
+            if candidate != texture:
+                print(f"UYARI: {os.path.basename(texture) if texture else 'ana doku'} okunamadı; alternatif doku kullanılıyor: {os.path.basename(candidate)}")
+            break
+        except (OSError, ValueError) as exc:
+            print(f"UYARI: doku okunamadı, atlanıyor: {candidate} ({exc})")
+    if img is None:
+        print(f"UYARI: {name} için geçerli doku bulunamadı; malzeme rengi kullanılacak.")
+        img = Image.new('RGBA', (1, 1), _flat_material_color(folder))
     W, H = img.size
     px = np.array(img)
     UV = np.array(ovt)
