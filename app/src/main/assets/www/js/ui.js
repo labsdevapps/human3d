@@ -152,7 +152,7 @@ $('#camReset').onclick = () => { if (window.mh && window.mh.view) window.mh.view
 
 // ---- aksesuar sekmesi: gerçek parçalar (view.d.clothes, tür acc_*) + yakında listesi ----
 // Cinsiyet: f kadın, m erkek, u unisex. Yaş grubu: b bebek 0-3, c çocuk 4-12, a yetişkin 13+
-// Gerçek parçaların türü, cinsiyeti, yaşı ve adı tools/convert_makehuman.py içindeki ACC_META tablosundadır.
+// Gerçek MakeHuman aksesuar paketleri convert_makehuman.py içinde tür, cinsiyet ve yaşa göre sınıflandırılır.
 const ACC_TYPES = [['acc_face', 'Yüz'], ['acc_ear', 'Kulak'], ['acc_neck', 'Boyun'], ['acc_hand', 'El'], ['acc_held', 'Elde'], ['acc_weapon', 'Silah'], ['acc_other', 'Diğer']];
 const ACC_SOON = {};   // henüz üretilmemiş parça kalmadı; yenileri buraya [ad, cinsiyet, yaş grupları] olarak eklenir
 const ACC_SEX = { f: 'kadın', m: 'erkek', u: 'unisex' };
@@ -215,7 +215,7 @@ function accRender() {
     b.onclick = () => { note.textContent = name + ' yakında eklenecek.'; buzz(); };
     items.append(b);
   }
-  $('#accHint').textContent = accAll ? 'Tüm aksesuarlar gösteriliyor.' : 'Seçili karaktere göre: ' + (sx === 'f' ? 'kadın' : 'erkek') + ', ' + years + ' yaş (' + ACC_AGE[g] + ').';
+  $('#accHint').textContent = (accAll ? 'Tüm aksesuarlar gösteriliyor.' : 'Seçili karaktere göre: ' + (sx === 'f' ? 'kadın' : 'erkek') + ', ' + years + ' yaş (' + ACC_AGE[g] + ').') + ' · Gerçek 3B modeller vücut ağına ve iskelete bağlıdır.';
   note.textContent = shown + soon ? (soon ? 'Soluk olanlar yakında eklenecek.' : '') : 'Bu yaş ve cinsiyet için bu türde parça yok.';
   $('#accAll').textContent = accAll ? 'Süzmeyi aç' : 'Hepsini göster';
 }
