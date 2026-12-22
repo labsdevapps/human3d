@@ -1,0 +1,30 @@
+name: Import expanded clothing wardrobe
+on:
+  push:
+    branches: [main]
+    paths:
+      - tools/clothing-packs.tsv
+permissions:
+  contents: write
+jobs:
+  import-wardrobe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download and convert licensed clothing packs
+        run: bash tools/import_clothing_assets.sh
+      - name: Commit expanded wardrobe binary
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/assets/www/data/clothes.bin
+          if git diff --cached --quiet; then
+            echo "No clothing binary changes."
+            exit 0
+          fi
+          git commit -m "Import expanded everyday and swimwear wardrobe"
+          git push origin main

@@ -90,8 +90,82 @@ function fillBody() {
 const CLOTH_NAMES = { female_elegantsuit01: 'Kadın şık takım 01', female_sportsuit01: 'Kadın spor takım 01', fedora_cocked: 'Fötr şapka (eğik)', fedora01: 'Fötr şapka 01', male_casualsuit01: 'Günlük takım 01', male_casualsuit02: 'Günlük takım 02', male_casualsuit03: 'Günlük takım 03', male_casualsuit04: 'Günlük takım 04', male_casualsuit05: 'Günlük takım 05', male_worksuit01: 'İş takımı 01', male_elegantsuit01: 'Şık takım 01', shoes02: 'Ayakkabı 02', shoes03: 'Ayakkabı 03', shoes04: 'Ayakkabı 04', shoes05: 'Ayakkabı 05', shoes06: 'Ayakkabı 06', female_casualsuit01: 'Kadın takım 01', female_casualsuit02: 'Kadın takım 02', male_casualsuit06: 'Günlük takım 06', male_shoes01: 'Erkek ayakkabı 01', 'elvs_crude_t-shirt_male': 'Basit tişört (erkek)', 'joepal_crude_t-shirt_female': 'Basit tişört (kadın)', skalldyrssuppe_tube_top_funky_colors: 'Straplez üst', 'toigo_basic_tucked_t-shirt': 'Tişört (içeri atılmış)', 'toigo_bodice-style_top': 'Korse üst', toigo_fisherman_sweater: 'Balıkçı kazağı', cortu_cargo_pants: 'Kargo pantolon', cortu_jeans_shorts: 'Kot şort', toigo_wool_pants: 'Yün pantolon', elvs_emt_uniform_jacket_female: 'Kurtarma ceketi (kadın)', elvs_emt_uniform_jacket_male: 'Kurtarma ceketi (erkek)', elvs_emt_uniform_pants_female: 'Kurtarma pantolonu (kadın)', elvs_emt_uniform_pants_male: 'Kurtarma pantolonu (erkek)', elvs_male_coveralls_1: 'Tulum (erkek)', elvs_racing_fire_suit_female1: 'Yarış tulumu (kadın)', elvs_racing_fire_suit_male1: 'Yarış tulumu (erkek)', punkduck_tennis_dress: 'Tenis elbisesi', uniform_doctor: 'Doktor önlüğü', uniform_police: 'Polis üniforması', uniform_chef: 'Aşçı kıyafeti', uniform_nurse: 'Hemşire forması', uniform_teacher: 'Öğretmen takımı', uniform_mechanic: 'Tamirci tulumu', uniform_construction: 'İnşaat tulumu', uniform_waiter: 'Garson kıyafeti', uniform_farmer: 'Çiftçi salopeti', uniform_tracksuit: 'Eşofman takımı', uniform_hat_police: 'Polis kepi', uniform_hat_hard: 'İnşaat kaskı', uniform_hat_chef: 'Aşçı şapkası' };
 const UNIFORM = /^(elvs_emt|elvs_racing|elvs_male_cover|punkduck_tennis|uniform_|adult_)/;  // mesleki kıyafetler: rastgele karakterde çıkmaz
 const CLOTH_QUALITY_BLOCKLIST = new Set(['toigo_fisherman_sweater', 'skalldyrssuppe_tube_top_funky_colors', 'cortu_cargo_pants', 'cortu_jeans_shorts', 'toigo_wool_pants', 'toigo_bodice-style_top']);
-const isFullBodyCloth = name => typeof name === 'string' && /^(?:uniform_|elvs_racing_fire_suit_|elvs_male_coveralls_1$|punkduck_tennis_dress$|(?:male|female)_(?:casualsuit|elegantsuit|sportsuit|worksuit))/.test(name);
+Object.assign(CLOTH_NAMES, {
+  elvs_crude_t-shirt_male: 'Erkek basic tişört', joepal_crude_t-shirt_female: 'Kadın basic tişört',
+  namuhekam_male_polo_shirt: 'Erkek polo yaka', toigo_basic_tucked_t-shirt: 'İçeri sokulmuş tişört',
+  toigo_camisole_top: 'Askılı bluz', toigo_keyhole_tank_top: 'Dekolteli atlet',
+  toigo_turtleneck_halter_top: 'Boyundan bağlı üst',
+  drednicolson_asymmetric_tunic_and_sash: 'Asimetrik tunik', drednicolson_short_tail_camo_tee: 'Kamuflaj tişört',
+  elvs_disco_top2: 'Disko üstü', elvs_disco_top_1_butterfly: 'Kelebek desenli gece üstü',
+  elvs_ladies_tank1: 'Kadın atlet', elvs_lara_tank1: 'Kadın askılı üst',
+  elvs_male_athletic_tank1: 'Erkek spor atleti', elvs_male_logo_tshirt1: 'Erkek logolu tişört',
+  elvs_male_muscle_shirt1: 'Erkek kas atleti', elvs_male_tankshirt1: 'Erkek atlet',
+  elvs_ruffle_sleeve_peasant_blouse_1: 'Fırfırlı bluz', mindfront_tank_top_01: 'Askılı spor üst',
+  punkduck_high_neck_crop_top: 'Yüksek yakalı kısa üst', punkduck_retro_top: 'Retro üst',
+  punkduck_sleeveless_crop_top: 'Kolsuz kısa üst', punkduck_sleeveless_shirt: 'Kolsuz gömlek',
+  punkduck_spaghetti_strap_tank_top: 'İnce askılı üst', punkduck_tube_top: 'Straplez üst',
+  punkduck_v_neck_top: 'V yaka üst',
+  elvs_male_swim_shorts1: 'Erkek deniz şortu', elvs_male_trouser_short_1: 'Erkek günlük şort 1',
+  elvs_male_trouser_short_2: 'Erkek günlük şort 2', elvs_retro_girly_shorts1: 'Retro kadın şortu',
+  mindfront_male_swimming_trunks_01: 'Erkek mayo şortu 1', mindfront_male_swimming_trunks_02: 'Erkek mayo şortu 2',
+  mindfront_male_swimming_trunks_03: 'Erkek mayo şortu 3', punkduck_female_short_jeans: 'Kadın kot şort',
+  elvs_all_tied_up_bikini: 'Bağlamalı bikini', elvs_bandeau_swimwear_top_1: 'Bandeau mayo üstü',
+  elvs_camisole1: 'Kadın askılı bluz', elvs_swimwear_micro_shorts: 'Plaj şortu',
+  elvs_vintage_swimwear1_50s_strapless: 'Retro tek parça mayo',
+  mindfront_f_one_piece_swimsuit_01: 'Tek parça mayo',
+  mindfront_f_one_piece_swimsuit_01: 'Tek parça mayo',
+  punkduck_female_strapless_bodysuit: 'Straplez bodysuit', punkduck_halterneck_romper: 'Boyundan bağlı tulum',
+  punkduck_one_piece_bikini01: 'Tek parça bikini',
+  aethelraed_flapper_dress: 'Flapper gece elbisesi', mindfront_kimono: 'Kimono',
+  toigo_bodice_dress_with_lace_ruffle_skirt: 'Dantelli etekli elbise',
+  toigo_camisole_dress_with_full_skirt: 'Uzun etekli askılı elbise', toigo_cut_out_dress: 'Kesik detaylı elbise',
+  toigo_dress_with_tiered_skirt: 'Katlı etekli elbise', toigo_halter_dress_knee_length: 'Diz boyu elbise',
+  toigo_halter_dress_midi: 'Midi elbise', toigo_halter_dress_with_fluted_skirt: 'Volanlı elbise',
+  toigo_keyhole_neck_dress: 'Dekolteli yaka elbise', toigo_shift_dress: 'Düz kesim elbise',
+  toigo_strapless_ruffle_top_dress: 'Straplez fırfırlı elbise', wdg_mycenaean_tunic: 'Antik tunik',
+  frankyaye_mini_skirt_01: 'Mini etek 1', frankyaye_mini_skirt_02: 'Mini etek 2',
+  toigo_long_full_skirt: 'Uzun etek', toigo_skirt_with_lace_ruffle: 'Dantelli etek',
+  toigo_tiered_mini_skirt: 'Katlı mini etek', toigo_tiered_skirt: 'Katlı uzun etek',
+  culturalibre_sneakers: 'Spor ayakkabı', punkduck_comfortable_sneakers: 'Günlük sneaker',
+  punkduck_running_shoes_01: 'Koşu ayakkabısı', punkduck_tennis_shoes: 'Tenis ayakkabısı',
+  elvs_male_flip_flop_sandals1: 'Erkek parmak arası terlik', elvs_caesar_sandals1: 'Sandalet',
+  dressupdoc_sandals1: 'Günlük sandalet', elvs_flatshoe_plain1: 'Düz ayakkabı',
+  elvs_flatshoe_bow1: 'Fiyonklu babet', mindfront_shoes_oxford_male: 'Erkek klasik ayakkabı',
+  mindfront_shoes_oxford_female: 'Kadın klasik ayakkabı'
+});
+const isFullBodyCloth = name => typeof name === 'string' &&
+  (/^(?:uniform_|elvs_racing_fire_suit_|elvs_male_coveralls_1$|punkduck_tennis_dress$|(?:male|female)_(?:casualsuit|elegantsuit|sportsuit|worksuit))/.test(name) ||
+   /(?:_dress|_gown|_kimono|_romper|_coverall|one_piece_swimsuit|one_piece_bikini|all_tied_up_bikini|vintage_swimwear)/i.test(name));
 let clothSide = null;
+function clothGroup(kind, name) {
+  const n = name.toLowerCase();
+  if (kind === 'suit') {
+    if (/bikini|swim|swimsuit/.test(n)) return 'Plaj & Mayo';
+    if (/dress|gown|kimono|romper|tunic/.test(n)) return 'Elbise & Tunik';
+    if (/shirt|t-shirt|tee|polo|top|tank|blouse|camisole|sweater|cardigan|hoodie/.test(n)) return 'Tişört & Üst Giyim';
+    if (/uniform|coverall|racing|worksuit|doctor|police|chef|nurse|teacher|mechanic|construction|waiter|farmer/.test(n)) return 'İş & Üniforma';
+    if (/sport|tracksuit|tennis|athletic/.test(n)) return 'Spor';
+    return 'Takım & Dış Giyim';
+  }
+  if (kind === 'pants') {
+    if (/skirt/.test(n)) return 'Etek';
+    if (/short|swim|trouser_short/.test(n)) return 'Şort & Deniz';
+    if (/sport|legging/.test(n)) return 'Spor Alt Giyim';
+    return 'Pantolon & Kot';
+  }
+  if (kind === 'shoes') {
+    if (/sandal|flip_flop|slipper/.test(n)) return 'Sandalet & Terlik';
+    if (/sneaker|running|tennis|sport|cycling/.test(n)) return 'Spor Ayakkabı';
+    if (/boot|heel|stiletto|overknee/.test(n)) return 'Bot & Topuklu';
+    return 'Günlük & Klasik';
+  }
+  return 'Şapka & Başlık';
+}
+function clothLabel(name) {
+  if (CLOTH_NAMES[name]) return CLOTH_NAMES[name];
+  return name.replace(/^(elvs|mindfront|punkduck|toigo|cortu|drednicolson|namuhekam|joepal|frankyaye|wdg)_/i, '')
+    .replace(/_/g, ' ').replace(/\b\w/g, c => c.toLocaleUpperCase('tr-TR'));
+}
 function fillCloth(force = false) {
   const side = body.p.gender >= 0.5 ? 'male' : 'female';
   const adult = !isMinorYears(body.years());             // 18 yaş altında kısıtlı giysi listesi kullanılır
@@ -103,7 +177,18 @@ function fillCloth(force = false) {
     const sel = $('#' + id), prev = sel.value;
     const list = view.d.clothes.variants.filter(v => v.kind === kind && !CLOTH_QUALITY_BLOCKLIST.has(v.name) && (v.gender === 'unisex' || v.gender === side) && (adult || (kind !== 'pants' && minorAllows(v))));
     const mustWear = !adult && kind === 'suit';          // 18 yaş altında takım için "Yok" seçeneği yoktur
-    sel.innerHTML = (mustWear ? '' : '<option value="">Yok</option>') + list.map(v => `<option value="${v.name}">${CLOTH_NAMES[v.name] || v.name}</option>`).join('');
+    const grouped = new Map();
+    for (const item of list) {
+      const group = clothGroup(kind, item.name);
+      if (!grouped.has(group)) grouped.set(group, []);
+      grouped.get(group).push(item);
+    }
+    const options = [...grouped].map(([group, items]) =>
+      '<optgroup label="' + group + '">' + items.map(v =>
+        '<option value="' + v.name + '">' + clothLabel(v.name) + '</option>'
+      ).join('') + '</optgroup>'
+    ).join('');
+    sel.innerHTML = (mustWear ? '' : '<option value="">Yok</option>') + options;
     const pick = list.some(v => v.name === prev) ? prev : (!init && prev === '' && !mustWear) ? '' : (kind !== 'hat' && kind !== 'pants' && list[0] ? list[0].name : '');
     sel.value = pick; view.setCloth(kind, pick || null);
   }

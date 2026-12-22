@@ -448,7 +448,8 @@ def read_delete(path):
         if len(p) == 2 and p[1].lstrip('-').isdigit(): out.update(range(int(p[0]), int(p[1]) + 1))
         elif len(p) == 1: out.add(int(p[0]))
     return sorted(v for v in out if v < nBody)
-FEMALE_ONLY = ('toigo_halter_dress', 'toigo_shift_dress', 'toigo_dress_with_tiered', 'toigo_bodice_dress', 'toigo_keyhole', 'toigo_camisole', 'toigo_strapless', 'toigo_cut_out', 'aethelraed_flapper')
+FEMALE_ONLY = ('toigo_halter_dress', 'toigo_shift_dress', 'toigo_dress_with_tiered', 'toigo_bodice_dress', 'toigo_keyhole', 'toigo_camisole', 'toigo_strapless', 'toigo_cut_out', 'aethelraed_flapper', 'elvs_all_tied_up_bikini', 'elvs_bandeau_swimwear', 'elvs_camisole', 'elvs_vintage_swimwear', 'elvs_ladies_', 'elvs_lara_tank', 'elvs_retro_girly', 'elvs_ruffle_sleeve', 'mindfront_f_one_piece', 'punkduck_female_', 'punkduck_one_piece', 'punkduck_halterneck', 'punkduck_high_neck', 'punkduck_retro_top', 'punkduck_sleeveless_crop', 'punkduck_spaghetti', 'punkduck_tube_top', 'punkduck_v_neck', 'frankyaye_', 'toigo_long_full_skirt', 'toigo_skirt_', 'toigo_tiered_')
+ADULT_CLOTH = ('bikini', 'bra', 'panty', 'thong', 'lingerie', 'micro', 'strapless', 'tube_top', 'bodice', 'cut_out', 'halter', 'camisole', 'crop_top', 'keyhole', 'lace_ruffle', 'lace_panty')
 # aksesuarlar (tools/make_acc.py): ad -> (tür, cinsiyet, yaş grupları, Türkçe ad). Yaş: b bebek 0-3, c çocuk 4-12, a yetişkin 13+
 ACC_META = {
     'acc_sword': ('acc_weapon', 'unisex', 'a', 'Kılıç'),
@@ -500,13 +501,13 @@ def cloth_meta(name):
         return ACC_META[name][0], ACC_META[name][1]
     if name.startswith('uniform_hat'): return 'hat', 'unisex'
     if name.startswith('uniform_'): return 'suit', 'unisex'   # tools/make_uniforms.py ile üretilen mesleki üniformalar
-    if 'shoes' in name: kind = 'shoes'
-    elif 'fedora' in name: kind = 'hat'
-    elif any(w in name for w in ('pants', 'shorts', 'jeans')): kind = 'pants'
-    elif any(w in name for w in ('suit', 'dress', 'skirt', 'kimono', 'tunic', 'jacket', 'coverall')): kind = 'suit'
+    if 'shoes' in name or 'sandals' in name or 'flip_flop' in name: kind = 'shoes'
+    elif 'fedora' in name or name.startswith('uniform_hat'): kind = 'hat'
+    elif any(w in name for w in ('pants', 'shorts', 'jeans', 'trouser', 'swimming_trunks', 'swim_shorts', 'swimwear_micro', 'skirt', 'leggings')): kind = 'pants'
+    elif any(w in name for w in ('suit', 'dress', 'gown', 'skirt', 'kimono', 'tunic', 'jacket', 'coverall', 'shirt', 't-shirt', 'tee', 'polo', 'top', 'tank', 'blouse', 'camisole', 'sweater', 'cardigan', 'hoodie', 'bikini', 'swimwear', 'swimsuit', 'bodysuit', 'romper', 'bra', 'corset')): kind = 'suit'
     else: kind = None
-    if name.startswith('male_') or name.endswith('_male') or name.endswith('_male1') or 'male_coverall' in name: gender = 'male'
-    elif name.startswith('female_') or name.endswith('_female') or name.endswith('_female1') or name.startswith(FEMALE_ONLY) or name == 'punkduck_tennis_dress': gender = 'female'
+    if name.startswith('male_') or '_male_' in name or name.endswith('_male') or name.endswith('_male1') or 'male_coverall' in name: gender = 'male'
+    elif name.startswith('female_') or name.startswith('punkduck_female_') or name.endswith('_female') or name.endswith('_female1') or name.startswith(FEMALE_ONLY) or name == 'punkduck_tennis_dress': gender = 'female'
     else: gender = 'unisex'
     return kind, gender
 def _obj(folder, name):
@@ -559,7 +560,7 @@ def build_cloth(name, folder):
     t0 = len(ctris) // 3; ctris.extend(tris_)
     _dels = read_delete(os.path.join(folder, name + '.mhclo'))
     kind, gender = cloth_meta(name)
-    cvariants.append({'del': _dels, 'kind': kind, 'gender': gender, 'adult': name.startswith('adult_'), **acc_extra(name), 'name': name, 'nV': len(order), 'nTri': len(tris_) // 3, 'vOff': base, 'tOff': t0})
+    cvariants.append({'del': _dels, 'kind': kind, 'gender': gender, 'adult': name.startswith('adult_') or any(tag in name for tag in ADULT_CLOTH), **acc_extra(name), 'name': name, 'nV': len(order), 'nTri': len(tris_) // 3, 'vOff': base, 'tOff': t0})
     print('giysi', name, kind, gender, 'köşe', len(order), 'üçgen', len(tris_) // 3)
 
 cvariants, crefs, cwts, coffs, ctris, ccols = [], [], [], [], [], []
