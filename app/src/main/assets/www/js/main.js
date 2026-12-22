@@ -112,8 +112,7 @@ Object.assign(CLOTH_NAMES, {
   elvs_all_tied_up_bikini: 'Bağlamalı bikini', elvs_bandeau_swimwear_top_1: 'Bandeau mayo üstü',
   elvs_camisole1: 'Kadın askılı bluz', elvs_swimwear_micro_shorts: 'Plaj şortu',
   elvs_vintage_swimwear1_50s_strapless: 'Retro tek parça mayo',
-  mindfront_f_one_piece_swimsuit_01: 'Tek parça mayo',
-  mindfront_f_one_piece_swimsuit_01: 'Tek parça mayo',
+  'mindfront_f_one-piece_swimsuit_01': 'Tek parça mayo',
   punkduck_female_strapless_bodysuit: 'Straplez bodysuit', punkduck_halterneck_romper: 'Boyundan bağlı tulum',
   punkduck_one_piece_bikini01: 'Tek parça bikini',
   aethelraed_flapper_dress: 'Flapper gece elbisesi', mindfront_kimono: 'Kimono',
@@ -135,7 +134,7 @@ Object.assign(CLOTH_NAMES, {
 });
 const isFullBodyCloth = name => typeof name === 'string' &&
   (/^(?:uniform_|elvs_racing_fire_suit_|elvs_male_coveralls_1$|punkduck_tennis_dress$|(?:male|female)_(?:casualsuit|elegantsuit|sportsuit|worksuit))/.test(name) ||
-   /(?:_dress|_gown|_kimono|_romper|_coverall|one_piece_swimsuit|one_piece_bikini|all_tied_up_bikini|vintage_swimwear)/i.test(name));
+   /(?:_dress|_gown|_kimono|_romper|_coverall|one[-_]piece_swimsuit|one[-_]piece_bikini|all_tied_up_bikini|vintage_swimwear)/i.test(name));
 let clothSide = null;
 function clothGroup(kind, name) {
   const n = name.toLowerCase();

@@ -36,7 +36,7 @@ while IFS= read -r mhclo; do
   name="$(basename "$folder")"
   [ -f "$folder/$name.mhclo" ] || continue
   [ -f "$folder/$name.obj" ] || [ -n "$(find "$folder" -maxdepth 1 -type f -name '*.obj' -print -quit)" ] || continue
-  [ -f "$ROOT/tools/clothes/$name" ] && continue
+  [ -d "$ROOT/tools/clothes/$name" ] && continue
   cp -a "$folder" "$ROOT/tools/clothes/$name"
   if [ ! -f "$ROOT/tools/clothes/$name/$name.mhclo" ]; then
     cp "$mhclo" "$ROOT/tools/clothes/$name/$name.mhclo"
