@@ -98,14 +98,25 @@ accessories=[x for x in valid if kind_of(x).startswith('acc_')]
 unknown=sum(1 for x in valid if not kind_of(x))
 print('Variants with missing/unknown kind:',unknown)
 print('Real accessory variants:',len(accessories),{k:sum(1 for x in accessories if kind_of(x)==k) for k in sorted({kind_of(x) for x in accessories})})
-if sum(1 for x in v if x['kind'] in ('suit','pants','shoes')) < 55:
+if sum(1 for x in v if isinstance(x,dict) and x.get('kind') in ('suit','pants','shoes')) < 55:
     raise SystemExit('Wardrobe conversion produced too few wearable items.')
 if len(accessories) < 18:
     raise SystemExit('Real accessory conversion produced too few items; refusing to replace current data.')
 PY
+
 DATA="$ROOT/app/src/main/assets/www/data"
-for file in body_mesh.bin targets.bin targets.json skeleton.json skin.bin mouth.bin hair.bin clothes.bin bodies.bin; do
+for file in body_mesh.bin targets.bin targets.json skeleton.json skin.bin mouth.bin hair.bin bodies.bin; do
   [ -f "$TMP/generated/$file" ] || { echo "Missing generated data file: $file"; exit 3; }
   cp "$TMP/generated/$file" "$DATA/$file"
 done
+# Keep the full-fidelity binary, but store it gzip-compressed so GitHub's 100 MB
+# per-file limit is not exceeded. The app inflates it at load time.
+gzip -9 -c "$TMP/generated/clothes.bin" > "$DATA/clothes.bin.gz"
+rm -f "$DATA/clothes.bin"
+size="$(stat -c '%s' "$DATA/clothes.bin.gz")"
+if [ "$size" -ge 100000000 ]; then
+  echo "Compressed clothes.bin.gz still exceeds GitHub's 100 MB limit: $size bytes"
+  exit 4
+fi
+echo "Compressed clothes data: $size bytes"
 echo "Expanded wardrobe and all dependent indexed model data installed."
