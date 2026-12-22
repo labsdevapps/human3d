@@ -91,11 +91,11 @@ const CLOTH_NAMES = { female_elegantsuit01: 'Kadın şık takım 01', female_spo
 const UNIFORM = /^(elvs_emt|elvs_racing|elvs_male_cover|punkduck_tennis|uniform_|adult_)/;  // mesleki kıyafetler: rastgele karakterde çıkmaz
 const CLOTH_QUALITY_BLOCKLIST = new Set(['toigo_fisherman_sweater', 'skalldyrssuppe_tube_top_funky_colors', 'cortu_cargo_pants', 'cortu_jeans_shorts', 'toigo_wool_pants', 'toigo_bodice-style_top']);
 Object.assign(CLOTH_NAMES, {
-  elvs_crude_t-shirt_male: 'Erkek basic tişört', joepal_crude_t-shirt_female: 'Kadın basic tişört',
-  namuhekam_male_polo_shirt: 'Erkek polo yaka', toigo_basic_tucked_t-shirt: 'İçeri sokulmuş tişört',
+  'elvs_crude_t-shirt_male': 'Erkek basic tişört', 'joepal_crude_t-shirt_female': 'Kadın basic tişört',
+  namuhekam_male_polo_shirt: 'Erkek polo yaka', 'toigo_basic_tucked_t-shirt': 'İçeri sokulmuş tişört',
   toigo_camisole_top: 'Askılı bluz', toigo_keyhole_tank_top: 'Dekolteli atlet',
   toigo_turtleneck_halter_top: 'Boyundan bağlı üst',
-  drednicolson_asymmetric_tunic_and_sash: 'Asimetrik tunik', drednicolson_short_tail_camo_tee: 'Kamuflaj tişört',
+  drednicolson_asymmetric_tunic_and_sash: 'Asimetrik tunik', 'drednicolson_short-tail_camo_tee': 'Kamuflaj tişört',
   elvs_disco_top2: 'Disko üstü', elvs_disco_top_1_butterfly: 'Kelebek desenli gece üstü',
   elvs_ladies_tank1: 'Kadın atlet', elvs_lara_tank1: 'Kadın askılı üst',
   elvs_male_athletic_tank1: 'Erkek spor atleti', elvs_male_logo_tshirt1: 'Erkek logolu tişört',
