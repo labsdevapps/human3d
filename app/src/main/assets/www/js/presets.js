@@ -34,6 +34,18 @@ const ROLES = [
 // Küçük resim dosyaları: roles/<meslek>_<kadin|erkek>.jpg (örnek görünüm; her üretimde kişi değişir)
 const slug = s => s.toLocaleLowerCase('tr').replace(/[çğıöşü]/g, c => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' }[c])).replace(/[^a-z]+/g, '_');
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const shoesFor = sex => {
+  const variants = window.mh?.view?.d?.clothes?.variants || [];
+  const compatible = variants.filter(v => v.kind === 'shoes' && (v.gender === 'unisex' || v.gender === (sex === 'kadin' ? 'female' : 'male')));
+  const preferred = sex === 'erkek' ? ['male_shoes01', 'shoes03', 'shoes02', 'shoes04'] : ['shoes02', 'shoes03', 'shoes04', 'shoes05'];
+  return preferred.find(name => compatible.some(v => v.name === name)) || compatible[0]?.name || '';
+};
+function applyCloth(kind, selectId, name) {
+  const select = $('#' + selectId), value = name || '';
+  if (value && ![...select.options].some(option => option.value === value)) throw new Error('Kıyafet verisi bulunamadı: ' + value);
+  select.value = value;
+  window.mh.view.setCloth(kind, value || null);
+}
 let busy = false;
 
 async function create(role, sex) {
@@ -48,16 +60,28 @@ async function create(role, sex) {
     await frames();
     if (role.muscle) { setValue('muscle', rnd(role.muscle - 6, role.muscle + 6), 'input'); setValue('weight', rnd(40, 55), 'input'); }
     setValue('bodySel', '', 'change');
-    setValue('suitSel', role[sex], 'change');
-    const pn = role.pants && role.pants[sex];
-    if (pn !== undefined) { setValue('pantsSel', pn, 'change'); clickRow('pantsRow', ''); }
-    setValue('hatSel', role.hat || '', 'change'); if (role.hat) clickRow('hatRow', '');
+    await frames(); // yeni vücut ölçüleri kıyafet yerleşiminden önce geometriye işlensin
+    const view = window.mh?.view;
+    if (!view) throw new Error('3B karakter motoru hazır değil');
+    // Önce önceki rastgele kıyafetin renklerini temizle; hazır karakterin tüm parçaları belirgin olsun.
+    for (const [kind, row] of [['suit','suitRow'], ['pants','pantsRow'], ['shoes','shoeRow'], ['hat','hatRow']]) {
+      view.setClothColor(kind, null); clickRow(row, '');
+    }
+    applyCloth('suit', 'suitSel', role[sex]);
+    const pn = role.pants && role.pants[sex] !== undefined ? role.pants[sex] : '';
+    applyCloth('pants', 'pantsSel', pn);
+    applyCloth('shoes', 'shoeSel', shoesFor(sex));
+    applyCloth('hat', 'hatSel', role.hat || '');
     clickRow('suitRow', role.colorBy && role.colorBy[sex] !== undefined ? role.colorBy[sex] : role.color);
+    await frames();
+    await new Promise(resolve => setTimeout(resolve, 320)); // gövde örtüsü ve kıyafet-gövde çakışma testi tamamlansın
     // Genç karakterde gri saç olmasın
     if (age < 50 && $('#hairRow button.on')?.dataset.k === '#9a9893') {
       clickRow('hairRow', '#3b2a20'); clickRow('browRow', '#3b2a20');
     }
     toast(role.name + ' hazır');
+  } catch (e) {
+    toast(role.name + ' kıyafeti yüklenemedi: ' + (e.message || e));
   } finally { busy = false; }
 }
 

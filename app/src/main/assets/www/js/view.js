@@ -693,8 +693,8 @@ export class View {
         for (let c = 0; c < 3; c++) P[o + c] = tp[CL.refs[r] * 3 + c] * CL.wts[r] + tp[CL.refs[r + 1] * 3 + c] * CL.wts[r + 1] + tp[CL.refs[r + 2] * 3 + c] * CL.wts[r + 2] + CL.offs[r + c] * S[c];
       }
       if (k === 'hat') this.pushHat(s, base);
-      else if (k === 'suit') this.clearBody(tp, P, base, s.nV, 0.16, 0.5, bodySurface);
-      else if (k === 'pants') this.clearBody(tp, P, base, s.nV, 0.18, 0.5, bodySurface);
+      else if (k === 'suit') this.clearBody(tp, P, base, s.nV, 0.19, 0.75, bodySurface);
+      else if (k === 'pants') this.clearBody(tp, P, base, s.nV, 0.20, 0.75, bodySurface);
       // normaller: giysinin kendi üçgenlerinden (gövde normalleri bu köşelerde yok). Üçgenler her yüzey için
       // ters yönlü bir çift olarak yazılmış; normal için yalnızca çiftin ilk üçgeni kullanılır.
       N.fill(0, base * 3, (base + s.nV) * 3);

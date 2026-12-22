@@ -89,6 +89,8 @@ function fillBody() {
 // Giysi seçicileri: cinsiyet kaydırıcısına göre (erkek / kadın) + unisex giysiler
 const CLOTH_NAMES = { female_elegantsuit01: 'Kadın şık takım 01', female_sportsuit01: 'Kadın spor takım 01', fedora_cocked: 'Fötr şapka (eğik)', fedora01: 'Fötr şapka 01', male_casualsuit01: 'Günlük takım 01', male_casualsuit02: 'Günlük takım 02', male_casualsuit03: 'Günlük takım 03', male_casualsuit04: 'Günlük takım 04', male_casualsuit05: 'Günlük takım 05', male_worksuit01: 'İş takımı 01', male_elegantsuit01: 'Şık takım 01', shoes02: 'Ayakkabı 02', shoes03: 'Ayakkabı 03', shoes04: 'Ayakkabı 04', shoes05: 'Ayakkabı 05', shoes06: 'Ayakkabı 06', female_casualsuit01: 'Kadın takım 01', female_casualsuit02: 'Kadın takım 02', male_casualsuit06: 'Günlük takım 06', male_shoes01: 'Erkek ayakkabı 01', 'elvs_crude_t-shirt_male': 'Basit tişört (erkek)', 'joepal_crude_t-shirt_female': 'Basit tişört (kadın)', skalldyrssuppe_tube_top_funky_colors: 'Straplez üst', 'toigo_basic_tucked_t-shirt': 'Tişört (içeri atılmış)', 'toigo_bodice-style_top': 'Korse üst', toigo_fisherman_sweater: 'Balıkçı kazağı', cortu_cargo_pants: 'Kargo pantolon', cortu_jeans_shorts: 'Kot şort', toigo_wool_pants: 'Yün pantolon', elvs_emt_uniform_jacket_female: 'Kurtarma ceketi (kadın)', elvs_emt_uniform_jacket_male: 'Kurtarma ceketi (erkek)', elvs_emt_uniform_pants_female: 'Kurtarma pantolonu (kadın)', elvs_emt_uniform_pants_male: 'Kurtarma pantolonu (erkek)', elvs_male_coveralls_1: 'Tulum (erkek)', elvs_racing_fire_suit_female1: 'Yarış tulumu (kadın)', elvs_racing_fire_suit_male1: 'Yarış tulumu (erkek)', punkduck_tennis_dress: 'Tenis elbisesi', uniform_doctor: 'Doktor önlüğü', uniform_police: 'Polis üniforması', uniform_chef: 'Aşçı kıyafeti', uniform_nurse: 'Hemşire forması', uniform_teacher: 'Öğretmen takımı', uniform_mechanic: 'Tamirci tulumu', uniform_construction: 'İnşaat tulumu', uniform_waiter: 'Garson kıyafeti', uniform_farmer: 'Çiftçi salopeti', uniform_tracksuit: 'Eşofman takımı', uniform_hat_police: 'Polis kepi', uniform_hat_hard: 'İnşaat kaskı', uniform_hat_chef: 'Aşçı şapkası' };
 const UNIFORM = /^(elvs_emt|elvs_racing|elvs_male_cover|punkduck_tennis|uniform_|adult_)/;  // mesleki kıyafetler: rastgele karakterde çıkmaz
+const CLOTH_QUALITY_BLOCKLIST = new Set(['toigo_fisherman_sweater', 'skalldyrssuppe_tube_top_funky_colors', 'cortu_cargo_pants', 'cortu_jeans_shorts', 'toigo_wool_pants', 'toigo_bodice-style_top']);
+const isFullBodyCloth = name => typeof name === 'string' && /^(?:uniform_|elvs_racing_fire_suit_|elvs_male_coveralls_1$|punkduck_tennis_dress$|(?:male|female)_(?:casualsuit|elegantsuit|sportsuit|worksuit))/.test(name);
 let clothSide = null;
 function fillCloth(force = false) {
   const side = body.p.gender >= 0.5 ? 'male' : 'female';
@@ -99,7 +101,7 @@ function fillCloth(force = false) {
   clothSide = key;
   for (const [kind, id] of [['suit', 'suitSel'], ['shoes', 'shoeSel'], ['hat', 'hatSel'], ['pants', 'pantsSel']]) {
     const sel = $('#' + id), prev = sel.value;
-    const list = view.d.clothes.variants.filter(v => v.kind === kind && (v.gender === 'unisex' || v.gender === side) && (adult || (kind !== 'pants' && minorAllows(v))));
+    const list = view.d.clothes.variants.filter(v => v.kind === kind && !CLOTH_QUALITY_BLOCKLIST.has(v.name) && (v.gender === 'unisex' || v.gender === side) && (adult || (kind !== 'pants' && minorAllows(v))));
     const mustWear = !adult && kind === 'suit';          // 18 yaş altında takım için "Yok" seçeneği yoktur
     sel.innerHTML = (mustWear ? '' : '<option value="">Yok</option>') + list.map(v => `<option value="${v.name}">${CLOTH_NAMES[v.name] || v.name}</option>`).join('');
     const pick = list.some(v => v.name === prev) ? prev : (!init && prev === '' && !mustWear) ? '' : (kind !== 'hat' && kind !== 'pants' && list[0] ? list[0].name : '');
@@ -253,10 +255,11 @@ function bindRange(id, fn) { $(id).addEventListener('input', e => { fn(+e.target
       activeFacePreset = 'natural'; syncPreset(); refresh();
     };
     $('#faceFocus').onclick = () => view.focusFace();
-    $('#suitSel').onchange = e => { view.setCloth('suit', e.target.value || null); if (e.target.value) { $('#pantsSel').value = ''; view.setCloth('pants', null); } };
+    // Üst kıyafet ve pantolon ayrı katmanlardır; yalnızca tam vücut kıyafeti seçildiğinde pantolon kapatılır.
+    $('#suitSel').onchange = e => { view.setCloth('suit', e.target.value || null); if (isFullBodyCloth(e.target.value)) { $('#pantsSel').value = ''; view.setCloth('pants', null); } };
     $('#shoeSel').onchange = e => view.setCloth('shoes', e.target.value || null);
     $('#hatSel').onchange = e => view.setCloth('hat', e.target.value || null);
-    $('#pantsSel').onchange = e => { view.setCloth('pants', e.target.value || null); if (e.target.value) { $('#suitSel').value = ''; view.setCloth('suit', null); } };
+    $('#pantsSel').onchange = e => view.setCloth('pants', e.target.value || null);
     // giysi rengi: orijinal + hazir renkler (secili giysiye uygulanir, giysi degisince renk korunur)
     const CLOTH_COLORS = [['Orijinal', ''], ['Siyah', '#2a2a2e'], ['Gri', '#8d8f94'], ['Beyaz', '#f2f2f2'], ['Kırmızı', '#c0392b'], ['Pembe', '#d96fa0'], ['Mavi', '#2f6fb5'], ['Yeşil', '#3f8f4f'], ['Sarı', '#e0b830'], ['Kahve', '#7a5230']];
     for (const [kind, rowId] of [['suit', 'suitRow'], ['shoes', 'shoeRow'], ['hat', 'hatRow'], ['pants', 'pantsRow']]) {
@@ -333,7 +336,6 @@ function bindRange(id, fn) { $(id).addEventListener('input', e => { fn(+e.target
     const CLOTH_C = { original: '', white: '#f2f2f2', black: '#2a2a2e', gray: '#8d8f94', red: '#c0392b', pink: '#d96fa0', blue: '#2f6fb5', green: '#3f8f4f', yellow: '#e0b830', brown: '#7a5230' };
     // 18 yas alti karakterlere uygunsuz giysi engeli
 function minorSafe(o) {
-  if (o.suit && o.suit !== 'none') o.pants = 'none';
   if (!o) return o;
   const fem = Number(o.gender) < 50;
   const okG = g => !g || g === 'unisex' || (fem ? g === 'female' : g === 'male');
@@ -346,15 +348,15 @@ function minorSafe(o) {
   }
   if (!fem && o.hair && /long|bob|braid|ponytail/i.test(o.hair) && !o.hairLocked) o.hair = 'short01';
   // Iskelet eslesmesi dusuk kiyafetler gecici olarak devre disi (kopuk/delik gorunumu)
-  const BAD_CLOTH = ['toigo_fisherman_sweater', 'skalldyrssuppe_tube_top_funky_colors', 'cortu_cargo_pants', 'cortu_jeans_shorts', 'toigo_wool_pants', 'toigo_bodice-style_top'];
   for (const kind of ['suit', 'shoes', 'hat', 'pants']) {
-    if (BAD_CLOTH.includes(o[kind])) {
-      const alt = (data.clothes.variants || []).find(x => x.kind === kind && !BAD_CLOTH.includes(x.name) && okG(x.gender));
+    if (CLOTH_QUALITY_BLOCKLIST.has(o[kind])) {
+      const alt = (data.clothes.variants || []).find(x => x.kind === kind && !CLOTH_QUALITY_BLOCKLIST.has(x.name) && okG(x.gender));
       o[kind] = alt ? alt.name : 'none';
     }
   }
+  if (isFullBodyCloth(o.suit)) o.pants = 'none';
   if (!isMinorYears(Number(o.age))) return o;
-  const safeOf = kind => { const v = (data.clothes.variants || []).find(x => x.kind === kind && minorAllows(x) && okG(x.gender) && !BAD_CLOTH.includes(x.name)); return v ? v.name : 'none'; };
+  const safeOf = kind => { const v = (data.clothes.variants || []).find(x => x.kind === kind && minorAllows(x) && okG(x.gender) && !CLOTH_QUALITY_BLOCKLIST.has(x.name)); return v ? v.name : 'none'; };
   for (const kind of ['suit', 'hat', 'shoes']) {
     const cur = data.clothes.variants.find(x => x.kind === kind && x.name === o[kind]);
     if (cur && !minorAllows(cur)) o[kind] = safeOf(kind);
