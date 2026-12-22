@@ -459,8 +459,13 @@ const firstCloth = kind => (data.clothes.variants.find(v => v.kind === kind) || 
       }
       return { suit: s, pants: p, shoes: h };
     }
+    let randomGenerationInProgress = false;
     $('#randomChar').onclick = async () => {
-      const btn = $('#randomChar'); btn.disabled = true;
+      const btn = $('#randomChar');
+      // Çift dokunma veya eşzamanlı çağrılar ikinci üretimi başlatamasın.
+      if (randomGenerationInProgress || btn.disabled) return;
+      randomGenerationInProgress = true;
+      btn.disabled = true;
       try {
         const wv = (window.__wish && window.__wish.ov) || {};
         let pool = RANDOM_ARCHETYPES;
@@ -496,7 +501,7 @@ const firstCloth = kind => (data.clothes.variants.find(v => v.kind === kind) || 
           hair_color: hairColor, brow_color: hairColor === 'red' ? 'brown' : hairColor,
           face: faceVary(face), suit: clothing('suit'), suit_color: oc.suit,
           shoes: clothing('shoes'), shoes_color: oc.shoes,
-          pants: (clothing('pants') !== 'none' ? clothing('pants') : firstCloth('pants')), pants_color: oc.pants,
+          pants: (() => { const selected = clothing('pants'); return selected !== 'none' ? selected : firstCloth('pants'); })(), pants_color: oc.pants,
           hat, hat_color: randomColor(['black', 'gray', 'red', 'blue', 'brown'])
         };
         applyWish(o, window.__wish && window.__wish.ov, data);
@@ -505,7 +510,7 @@ const firstCloth = kind => (data.clothes.variants.find(v => v.kind === kind) || 
         if (brows.length) { const b = randomPick(brows).name; $('#browSel').value = b; view.setHair('brow', b); }
         if (lashes.length) { const l = randomPick(lashes).name; $('#lashSel').value = l; view.setHair('lash', l); }
       } catch (e) { toast('Karakter oluşturulamadı: ' + (e.message || e)); }
-      finally { btn.disabled = false; }
+      finally { randomGenerationInProgress = false; btn.disabled = false; }
     };
     $('#applyChar').onclick = async () => {
       const btn = $('#applyChar'), text = $('#wish').value.trim();
