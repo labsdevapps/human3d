@@ -154,11 +154,16 @@ function bindRange(id, fn) { $(id).addEventListener('input', e => { fn(+e.target
       for (const k of group.keys) {
         const name = FACE.find(x => x[0] === k)[1];
         section.insertAdjacentHTML('beforeend', `<label for="f_${k}">${name} <span id="f_${k}_o" role="button" tabindex="0" aria-label="${name} değerini sıfırla">0</span></label><input id="f_${k}" aria-label="${name}" type="range" min="-100" max="100" step="1" value="0">`);
-        faceOut[k] = $('#f_' + k + '_o');
-        const resetValue = () => { $('#f_' + k).value = 0; delete body.p.face[k]; faceOut[k].textContent = '0'; activeFacePreset = ''; syncPreset(); refresh(); };
-        faceOut[k].onclick = resetValue;
-        faceOut[k].onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); resetValue(); } };
-        $('#f_' + k).addEventListener('input', e => { const v = +e.target.value; body.p.face[k] = v / 100; faceOut[k].textContent = v > 0 ? '+' + v : String(v); activeFacePreset = ''; syncPreset(); refresh(); });
+        // Bu kontroller section henüz DOM'a eklenmeden oluşturuluyor; belge genelinde değil,
+        // doğrudan geçici section içinden aranmalılar.
+        const faceInput = section.querySelector('#f_' + k);
+        const faceOutput = section.querySelector('#f_' + k + '_o');
+        if (!faceInput || !faceOutput) throw new Error('Yüz kontrolü oluşturulamadı: ' + k);
+        faceOut[k] = faceOutput;
+        const resetValue = () => { faceInput.value = 0; delete body.p.face[k]; faceOutput.textContent = '0'; activeFacePreset = ''; syncPreset(); refresh(); };
+        faceOutput.addEventListener('click', resetValue);
+        faceOutput.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); resetValue(); } });
+        faceInput.addEventListener('input', e => { const v = +e.target.value; body.p.face[k] = v / 100; faceOutput.textContent = v > 0 ? '+' + v : String(v); activeFacePreset = ''; syncPreset(); refresh(); });
       }
       reset.onclick = () => { for (const k of group.keys) { delete body.p.face[k]; $('#f_' + k).value = 0; faceOut[k].textContent = '0'; } activeFacePreset = ''; syncPreset(); refresh(); };
       faceBox.append(section);
