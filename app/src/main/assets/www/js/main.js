@@ -166,8 +166,12 @@ function bindRange(id, fn) { $(id).addEventListener('input', e => { fn(+e.target
     const mouthSection = document.createElement('section'); mouthSection.className = 'faceGroup';
     mouthSection.innerHTML = '<div class="faceGroupHead"><h4>Çene hareketi</h4><button type="button" class="faceGroupReset" id="mouthReset">Sıfırla</button></div><label for="mouth">Ağız açıklığı <span id="mouth_o">0</span></label><input id="mouth" aria-label="Ağız açıklığı" type="range" min="0" max="100" value="0">';
     faceBox.append(mouthSection);
-    $('#mouth').addEventListener('input', e => { const v = +e.target.value; $('#mouth_o').textContent = v; view.setMouth(v / 100); });
-    $('#mouthReset').onclick = () => { $('#mouth').value = 0; $('#mouth_o').textContent = '0'; view.setMouth(0); };
+    const mouthInput = mouthSection.querySelector('#mouth');
+    const mouthOutput = mouthSection.querySelector('#mouth_o');
+    const mouthReset = mouthSection.querySelector('#mouthReset');
+    if (!mouthInput || !mouthOutput || !mouthReset) throw new Error('Yüz paneli başlatılamadı: ağız kontrolleri eksik.');
+    mouthInput.addEventListener('input', e => { const v = +e.target.value; mouthOutput.textContent = v; view.setMouth(v / 100); });
+    mouthReset.addEventListener('click', () => { mouthInput.value = 0; mouthOutput.textContent = '0'; view.setMouth(0); });
     // kaş + kirpik: biçim seçimi ve kaş rengi
     const hv = data.hair.variants, opts = k => '<option value="">Yok</option>' + hv.filter(x => x.kind === k).map((x, i) => `<option value="${x.name}">${i + 1}</option>`).join('');
     const hairNames = { afro01: 'Afro', bob01: 'Bob 1', bob02: 'Bob 2', braid01: 'Örgü', long01: 'Uzun', ponytail01: 'At kuyruğu', short01: 'Kısa 1', short02: 'Kısa 2', short03: 'Kısa 3', short04: 'Kısa 4' };
