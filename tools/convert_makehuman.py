@@ -395,7 +395,7 @@ def build_hair(name, folder):
     img = Image.open(glob.glob(os.path.join(folder, '*diffuse.png'))[0]).convert('RGBA'); W, H = img.size
     px = np.array(img)
     UV = np.array(ovt)
-    Sx = np.array([abs(V[sc[a][0]][k] - V[sc[a][1]][k]) / sc[a][2] for k, a in enumerate('xyz')])
+    Sx = _scale_factors(sc)
     def at(u, v): return px[min(H - 1, max(0, int((1 - v) * H))), min(W - 1, max(0, int(u * W)))]
     keep, tris_ = {}, []
     for face in of:
@@ -491,6 +491,12 @@ def cloth_meta(name):
     elif name.startswith(('female_', 'punkduck_female_', 'culturalibre_heroine_')) or name.endswith('_female') or name.endswith('_female1') or name.startswith(FEMALE_ONLY) or name == 'punkduck_tennis_dress': gender = 'female'
     else: gender = 'unisex'
     return kind, gender
+def _scale_factors(sc):
+    # Some community accessories omit optional axis scale directives.
+    # In that case MHCLO offsets are already expressed in model units.
+    return np.array([abs(V[sc[a][0]][k] - V[sc[a][1]][k]) / sc[a][2] if a in sc else 1.0
+                     for k, a in enumerate('xyz')])
+
 def _obj(folder, name):
     import glob as _g, os as _o
     p = _o.path.join(folder, name + '.obj')
