@@ -111,7 +111,7 @@ Object.assign(CLOTH_NAMES, {
   mindfront_male_swimming_trunks_01: 'Erkek mayo şortu 1', mindfront_male_swimming_trunks_02: 'Erkek mayo şortu 2',
   mindfront_male_swimming_trunks_03: 'Erkek mayo şortu 3', punkduck_female_short_jeans: 'Kadın kot şort',
   elvs_all_tied_up_bikini: 'Bağlamalı bikini', elvs_bandeau_swimwear_top_1: 'Bandeau mayo üstü',
-  elvs_camisole1: 'Kadın askılı bluz', elvs_swimwear_micro_shorts: 'Plaj şortu',
+  elvs_camisole1: 'Kadın askılı bluz', joepal_plain_bra: 'Basic sütyen', punkduck_shapewear: 'Şekillendirici iç giyim', elvs_swimwear_micro_shorts: 'Plaj şortu',
   elvs_vintage_swimwear1_50s_strapless: 'Retro tek parça mayo',
   'mindfront_f_one-piece_swimsuit_01': 'Tek parça mayo',
   punkduck_female_strapless_bodysuit: 'Straplez bodysuit', punkduck_halterneck_romper: 'Boyundan bağlı tulum',
