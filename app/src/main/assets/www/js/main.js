@@ -135,7 +135,7 @@ Object.assign(CLOTH_NAMES, {
 });
 const isFullBodyCloth = name => typeof name === 'string' &&
   (/^(?:uniform_|elvs_racing_fire_suit_|elvs_male_coveralls_1$|punkduck_tennis_dress$|(?:male|female)_(?:casualsuit|elegantsuit|sportsuit|worksuit))/.test(name) ||
-   /(?:_dress|_gown|_kimono|_romper|_coverall|bodysuit|one[-_]piece_swimsuit|one[-_]piece_bikini|all_tied_up_bikini|vintage_swimwear)/i.test(name));
+   /(?:_dress|_gown|_kimono|_romper|_coverall|bodysuit|shapewear|one[-_]piece_swimsuit|one[-_]piece_bikini|all_tied_up_bikini|vintage_swimwear)/i.test(name));
 let clothSide = null;
 function clothGroup(kind, name) {
   const n = name.toLowerCase();
