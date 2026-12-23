@@ -1,0 +1,52 @@
+name: Inspect MoCap source assets
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/mocap/**"
+      - ".github/workflows/mocap-catalog.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download original MoCap archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/mocap-source"
+          gh release download mocap-source-2026-12-23 \
+            --repo "${GITHUB_REPOSITORY}" \
+            --pattern "*.zip" \
+            --dir "$RUNNER_TEMP/mocap-source"
+          echo "Downloaded source archives:"
+          ls -lh "$RUNNER_TEMP/mocap-source"
+
+      - name: Build FBX and motion inventory
+        run: |
+          python tools/mocap/build_catalog.py \
+            --input "$RUNNER_TEMP/mocap-source" \
+            --output "$RUNNER_TEMP/mocap-report"
+          cat "$RUNNER_TEMP/mocap-report/inventory.md"
+
+      - name: Upload inventory report
+        uses: actions/upload-artifact@v4
+        with:
+          name: human3d-mocap-inventory
+          path: |
+            ${{ runner.temp }}/mocap-report/catalog.json
+            ${{ runner.temp }}/mocap-report/inventory.md
+          if-no-files-found: error
