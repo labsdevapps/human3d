@@ -45,6 +45,17 @@ def map_bones(source_names, target_names):
                 side = "L" if m.group(1) == "left" else "R"
                 finger = FINGER_NAMES[m.group(2)]
                 target = next((n for n in target_names if n == f"finger{finger}-{m.group(3)}_{side}"), None)
+        if target is None:
+            finger = re.fullmatch(r"(left|right)finger([1-5])(proximal|medial|distal|metacarpal)", key)
+            if finger:
+                side = "L" if finger.group(1) == "left" else "R"
+                digit = int(finger.group(2))
+                part = finger.group(3)
+                if part == "metacarpal":
+                    target = next((n for n in target_names if n == f"metacarpal{digit - 1}_{side}"), None) if digit > 1 else None
+                else:
+                    segment = {"proximal": 1, "medial": 2, "distal": 3}[part]
+                    target = next((n for n in target_names if n == f"finger{digit}-{segment}_{side}"), None)
         if target is None or target in used:
             unmapped.append(source)
             continue
