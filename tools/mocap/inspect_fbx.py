@@ -91,7 +91,7 @@ def inspect_one(bpy, archive, member, temp_root):
             "fbx_path": member.filename,
             "fbx_bytes": member.file_size,
             "status": "import_error",
-            "error": str(exc),
+            "error": f"{type(exc).__name__}: {exc}",
         }
     finally:
         try:
@@ -103,6 +103,18 @@ def inspect_one(bpy, archive, member, temp_root):
 def main():
     args = args_after_separator()
     import bpy
+
+    # Blender 4.2+ distributes FBX I/O as an extension rather than always
+    # registering the legacy operator at startup. Try both module names.
+    import addon_utils
+    for module_name in ("io_scene_fbx", "bl_ext.blender_org.io_scene_fbx"):
+        try:
+            addon_utils.enable(module_name, default_set=True, persistent=True)
+        except Exception:
+            pass
+    if not hasattr(bpy.ops.import_scene, "fbx"):
+        available = [m.__name__ for m in addon_utils.modules() if "fbx" in m.__name__.lower()]
+        raise RuntimeError("FBX importer operator is unavailable; FBX-related modules: " + repr(available))
 
     skeleton = json.loads(Path(args.skeleton).read_text(encoding="utf-8"))
     target_bones = [b["name"] for b in skeleton.get("bones", [])]
@@ -140,8 +152,12 @@ def main():
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Inspected {len(results)} FBX samples; {report['successful_samples']} imported with armatures.")
     print(f"Found {len(source_names)} distinct source bone names.")
+    if report["successful_samples"] == 0:
+        raise SystemExit("FBX inspection failed: no sampled file imported with an armature.")
     for sample in results:
         print(f"{sample['status']}: {sample['archive']} :: {sample['fbx_path']}")
+        if sample.get("error"):
+            print(f"  ERROR: {sample['error']}")
         for arm in sample.get("armatures", []):
             print(f"  armature={arm['object']} bones={arm['bone_count']}")
         for action in sample.get("actions", []):
