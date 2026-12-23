@@ -171,7 +171,6 @@ def convert_one(bpy, archive, member, temp_dir, target_skel):
             count = max(2, int(math.ceil((end - start) / source_fps * FPS_OUT)) + 1)
             tracks = {}
             previous = {}
-            previous_world = {}
             root_pos = []
             for target in ordered_targets:
                 tracks[target] = []
@@ -199,21 +198,22 @@ def convert_one(bpy, archive, member, temp_dir, target_skel):
                         v = basis @ dloc
                         root_delta = (float(v.x / height), float(v.y / height), float(v.z / height))
                     world_delta[target] = q
+                current_world = {}
                 for target in ordered_targets:
                     if target not in world_delta: continue
                     parent_i = target_defs[target]["parent"]
                     parent_name = ordered_targets[parent_i] if parent_i >= 0 else None
-                    while parent_name and parent_name not in previous_world:
+                    while parent_name and parent_name not in current_world:
                         parent_parent = target_defs[parent_name]["parent"]
                         parent_name = ordered_targets[parent_parent] if parent_parent >= 0 else None
-                    parent_q = world_delta.get(parent_name) or previous_world.get(parent_name) or Quaternion()
+                    parent_q = current_world.get(parent_name, Quaternion())
                     q_local = parent_q.inverted() @ world_delta[target]
                     vals = q_values(q_local)
                     if target in previous and sum(a*b for a,b in zip(previous[target], vals)) < 0:
                         vals = [-v for v in vals]
                     previous[target] = vals
                     tracks[target].append(vals)
-                    previous_world[target] = world_delta[target]
+                    current_world[target] = world_delta[target]
                 root_pos.append([round(v, 6) for v in root_delta])
             # Keep only bones with a complete sample series.
             packed = {name: {"q": values} for name, values in tracks.items() if len(values) == count}
