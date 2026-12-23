@@ -31,6 +31,11 @@ def clear_scene(bpy):
     for action in list(bpy.data.actions): bpy.data.actions.remove(action)
     for arm in list(bpy.data.armatures):
         if arm.users == 0: bpy.data.armatures.remove(arm)
+    # Prevent hundreds of imported FBX meshes/materials accumulating in Blender RAM.
+    try:
+        bpy.data.orphans_purge(do_recursive=True)
+    except TypeError:
+        bpy.data.orphans_purge()
 
 def action_takes(actions):
     """FBX importer may split one take into per-bone Actions; regroup by take suffix."""
