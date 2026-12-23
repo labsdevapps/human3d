@@ -30,8 +30,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$RUNNER_TEMP/mocap-source"
-          # gh release download omits draft releases. Read the draft release
-          # through the authenticated REST API and download its asset IDs.
+          # Download the published source release through the authenticated REST API.
           RELEASE_JSON="$RUNNER_TEMP/mocap-release.json"
           gh api "repos/${GITHUB_REPOSITORY}/releases/tags/mocap-source-2026-12-23" > "$RELEASE_JSON"
           python - "$RELEASE_JSON" "$RUNNER_TEMP/mocap-source" <<'PY'
@@ -41,7 +40,7 @@ jobs:
           os.makedirs(out, exist_ok=True)
           assets = [a for a in data.get("assets", []) if a["name"].lower().endswith(".zip")]
           if not assets:
-              raise SystemExit("No ZIP assets found in MoCap draft release")
+              raise SystemExit("No ZIP assets found in the MoCap source release")
           for asset in assets:
               target = os.path.join(out, asset["name"])
               url = f"repos/{os.environ['GITHUB_REPOSITORY']}/releases/assets/{asset['id']}"
@@ -60,11 +59,25 @@ jobs:
             --output "$RUNNER_TEMP/mocap-report"
           cat "$RUNNER_TEMP/mocap-report/inventory.md"
 
+      - name: Install Blender for FBX inspection
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
+
+      - name: Inspect representative FBX rigs and animation takes
+        run: |
+          blender --background --python tools/mocap/inspect_fbx.py -- \
+            --input "$RUNNER_TEMP/mocap-source" \
+            --skeleton "app/src/main/assets/www/data/skeleton.json" \
+            --output "$RUNNER_TEMP/mocap-report/fbx-rigs.json" \
+            --per-archive 2
+
       - name: Upload inventory report
         uses: actions/upload-artifact@v4
         with:
           name: human3d-mocap-inventory
           path: |
             ${{ runner.temp }}/mocap-report/catalog.json
-            ${{ runner.temp }}/mocap-report/inventory.md
+            ${{ runner.temp }}/mocap-report/inventory.md\n            ${{ runner.temp }}/mocap-report/fbx-rigs.json
           if-no-files-found: error
