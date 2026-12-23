@@ -37,7 +37,7 @@ export async function loadData(base = 'data/') {
     fetch(base + 'skin.bin').then(r => r.arrayBuffer()),
     fetch(base + 'mouth.bin').then(r => r.arrayBuffer()),
     fetch(base + 'hair.bin').then(r => r.arrayBuffer()),
-    loadGzip(base + 'clothes.bin.gz'),
+    loadGzip(base + 'clothes.data'),
     fetch(base + 'bodies.bin').then(r => r.arrayBuffer()),
   ]);
   // kaş + kirpik varyantları (hepsi tek dosyada; köşe = gövde yüzeyine 3 referans + ağırlık + ofset)
