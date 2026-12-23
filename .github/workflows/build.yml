@@ -35,7 +35,10 @@ jobs:
       - name: Keystore olustur
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+        run: |
+          test -n "$KEYSTORE_BASE64" || { echo "KEYSTORE_BASE64 secret eksik"; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          test -s "$RUNNER_TEMP/release.jks"
       - name: Temiz Release APK ve AAB uret
         env:
           KEYSTORE_FILE: ${{ runner.temp }}/release.jks
@@ -43,11 +46,20 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle clean assembleRelease bundleRelease --no-daemon
-      - name: APK icindeki sikistirilmis kiyafet verisini dogrula
+      - name: AndroidX surumlerini raporla
+        run: |
+          gradle :app:dependencyInsight --dependency androidx.activity:activity --configuration releaseRuntimeClasspath
+          gradle :app:dependencyInsight --dependency androidx.fragment:fragment --configuration releaseRuntimeClasspath
+      - name: APK ve imzali AAB dogrula
         shell: bash
         run: |
           APK="app/build/outputs/apk/release/app-release.apk"
-          test -f "$APK"
+          AAB="app/build/outputs/bundle/release/app-release.aab"
+          test -s "$APK"
+          test -s "$AAB"
+          jarsigner -verify -verbose -certs "$AAB" > "$RUNNER_TEMP/aab-signature.txt"
+          grep -q "jar verified" "$RUNNER_TEMP/aab-signature.txt"
+          echo "AAB imzasi dogrulandi."
           echo "Checkout assets:"
           ls -lah app/src/main/assets/www/data/ || true
           echo "Merged assets:"
