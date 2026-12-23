@@ -118,5 +118,5 @@ if [ "$size" -ge 100000000 ]; then
   echo "Compressed clothes.data still exceeds GitHub's 100 MB limit: $size bytes"
   exit 4
 fi
-echo "Compressed clothes data: $size bytes"
+echo "Compressed clothes data (clothes.data): $size bytes"
 echo "Expanded wardrobe and all dependent indexed model data installed."
