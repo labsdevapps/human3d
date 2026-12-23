@@ -5,8 +5,8 @@ import re
 
 ALIASES = {
     "hips": "root", "root": "root", "reference": None,
-    "spine": "spine01", "spine1": "spine02", "spine2": "spine03",
-    "spine3": "spine04", "spine4": "spine05",
+    "spine": "spine05", "spine1": "spine04", "spine2": "spine03",
+    "spine3": "spine02", "spine4": "spine01",
     "neck": "neck01", "head": "head", "headtop_end": None,
     "leftshoulder": "shoulder01_L", "rightshoulder": "shoulder01_R",
     "leftarm": "upperarm01_L", "rightarm": "upperarm01_R",
