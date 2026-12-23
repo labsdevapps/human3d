@@ -40,7 +40,7 @@ def map_bones(source_names, target_names):
             alias = ALIASES[key]
             target = next((n for n in target_names if n == alias), None) if alias else None
         if target is None:
-            m = re.fullmatch(r"(left|right)(thumb|index|middle|ring|pinky)([123])", key)
+            m = re.fullmatch(r"(left|right)(?:hand)?(thumb|index|middle|ring|pinky)([123])", key)
             if m:
                 side = "L" if m.group(1) == "left" else "R"
                 finger = FINGER_NAMES[m.group(2)]
