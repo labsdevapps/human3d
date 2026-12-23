@@ -48,6 +48,12 @@ jobs:
         run: |
           APK="app/build/outputs/apk/release/app-release.apk"
           test -f "$APK"
+          echo "Checkout assets:"
+          ls -lah app/src/main/assets/www/data/ || true
+          echo "Merged assets:"
+          find app/build/intermediates/merged_assets -type f -name "*clothes*" -ls 2>/dev/null || true
+          echo "APK clothing entries:"
+          unzip -l "$APK" | grep -i clothes || true
           unzip -l "$APK" | grep -q 'assets/www/data/clothes.bin.gz' || { echo "APK icinde clothes.bin.gz yok"; exit 1; }
           if unzip -l "$APK" | grep -q 'assets/www/data/clothes.bin$'; then
             echo "APK eski sikistirilmamis clothes.bin dosyasini iceriyor"
