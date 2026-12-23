@@ -55,11 +55,9 @@ jobs:
           echo "APK clothing entries:"
           unzip -l "$APK" | grep -i clothes || true
           unzip -l "$APK" | grep -q 'assets/www/data/clothes.data' || { echo "APK icinde clothes.data yok"; exit 1; }
-          if unzip -l "$APK" | grep -q 'assets/www/data/clothes.bin$'; then
-            echo "APK eski sikistirilmamis clothes.bin dosyasini iceriyor"
-            exit 1
-          fi
-          echo "APK dogrulandi: clothes.data mevcut, eski clothes.bin yok."
+          SIZE="$(unzip -l "$APK" | awk '/assets\/www\/data\/clothes.data$/ {print $1; exit}')"
+          test -n "$SIZE" && test "$SIZE" -gt 1000000 || { echo "APK clothes.data boyutu gecersiz: $SIZE"; exit 1; }
+          echo "APK dogrulandi: clothes.data mevcut ($SIZE bytes)."
       - uses: actions/upload-artifact@v4
         with:
           name: human3d-release-apk
