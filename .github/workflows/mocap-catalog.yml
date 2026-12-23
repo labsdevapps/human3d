@@ -65,7 +65,8 @@ jobs:
           sudo apt-get install -y blender git
           # Blender 5 no longer bundles every legacy importer. Install the
           # maintained 4.1 FBX importer as a legacy add-on for headless CI.
-          git clone --depth 1 --branch blender-v4.1-release https://github.com/blender/blender-addons.git "$RUNNER_TEMP/blender-addons"
+          git clone --depth 1 --filter=blob:none --sparse --branch blender-v4.1-release https://github.com/blender/blender-addons.git "$RUNNER_TEMP/blender-addons"
+          git -C "$RUNNER_TEMP/blender-addons" sparse-checkout set io_scene_fbx
           mkdir -p "$HOME/.config/blender/5.0/scripts/addons"
           cp -R "$RUNNER_TEMP/blender-addons/io_scene_fbx" "$HOME/.config/blender/5.0/scripts/addons/"
           blender --version
