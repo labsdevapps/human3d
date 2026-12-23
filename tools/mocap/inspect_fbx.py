@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -55,13 +54,10 @@ def inspect_one(bpy, archive, member, temp_root):
     with zipfile.ZipFile(archive) as zf, zf.open(member) as src, extracted.open("wb") as dst:
         shutil.copyfileobj(src, dst)
     try:
-        # Blender 5 file-browser operators require the files collection even
-        # when a single filepath is supplied from a background script.
-        bpy.ops.import_scene.fbx(
-            filepath=str(extracted),
-            directory=str(extracted.parent) + os.sep,
-            files=[{"name": extracted.name}],
-        )
+        # Import the extracted FBX by its absolute path. Blender 5's FBX
+        # operator accepts filepath but no longer exposes the file-browser
+        # directory/files parameters used by older import operators.
+        bpy.ops.import_scene.fbx(filepath=str(extracted))
         armatures = []
         for obj in bpy.context.scene.objects:
             if obj.type != "ARMATURE":
