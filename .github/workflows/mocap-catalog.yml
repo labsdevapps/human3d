@@ -62,7 +62,12 @@ jobs:
       - name: Install Blender for FBX inspection
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender git
+          # Blender 5 no longer bundles every legacy importer. Install the
+          # maintained 4.1 FBX importer as a legacy add-on for headless CI.
+          git clone --depth 1 --branch blender-v4.1-release https://github.com/blender/blender-addons.git "$RUNNER_TEMP/blender-addons"
+          mkdir -p "$HOME/.config/blender/5.0/scripts/addons"
+          cp -R "$RUNNER_TEMP/blender-addons/io_scene_fbx" "$HOME/.config/blender/5.0/scripts/addons/"
           blender --version
 
       - name: Inspect representative FBX rigs and animation takes
@@ -79,5 +84,6 @@ jobs:
           name: human3d-mocap-inventory
           path: |
             ${{ runner.temp }}/mocap-report/catalog.json
-            ${{ runner.temp }}/mocap-report/inventory.md\n            ${{ runner.temp }}/mocap-report/fbx-rigs.json
+            ${{ runner.temp }}/mocap-report/inventory.md
+            ${{ runner.temp }}/mocap-report/fbx-rigs.json
           if-no-files-found: error
