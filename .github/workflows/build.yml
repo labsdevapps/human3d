@@ -37,13 +37,24 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-      - name: Release APK ve AAB uret
+      - name: Temiz Release APK ve AAB uret
         env:
           KEYSTORE_FILE: ${{ runner.temp }}/release.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle assembleRelease bundleRelease --no-daemon
+        run: gradle clean assembleRelease bundleRelease --no-daemon
+      - name: APK icindeki sikistirilmis kiyafet verisini dogrula
+        shell: bash
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -f "$APK"
+          unzip -l "$APK" | grep -q 'assets/www/data/clothes.bin.gz' || { echo "APK icinde clothes.bin.gz yok"; exit 1; }
+          if unzip -l "$APK" | grep -q 'assets/www/data/clothes.bin$'; then
+            echo "APK eski sikistirilmamis clothes.bin dosyasini iceriyor"
+            exit 1
+          fi
+          echo "APK dogrulandi: clothes.bin.gz mevcut, eski clothes.bin yok."
       - uses: actions/upload-artifact@v4
         with:
           name: human3d-release-apk
