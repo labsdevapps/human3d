@@ -1,6 +1,8 @@
 import json
 import unittest
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from retarget_map import map_bones
 
 ROOT = Path(__file__).resolve().parents[3]
