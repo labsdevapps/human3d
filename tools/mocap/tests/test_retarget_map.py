@@ -25,6 +25,20 @@ class RetargetMapTests(unittest.TestCase):
         self.assertEqual(pairs["mixamorig:RightUpLeg"], "upperleg01_R")
         self.assertGreaterEqual(result["mapped_count"], 10)
 
+    def test_humanik_finger_segments(self):
+        targets = [b["name"].replace(".", "_") for b in SKELETON["bones"]]
+        result = map_bones([
+            "LeftFinger1Proximal", "LeftFinger1Medial", "LeftFinger1Distal",
+            "LeftFinger2Metacarpal", "LeftFinger2Proximal", "LeftFinger2Medial",
+            "LeftFinger2Distal", "RightFinger5Metacarpal", "RightFinger5Distal",
+        ], targets)
+        pairs = {x["source"]: x["target"] for x in result["mapped"]}
+        self.assertEqual(pairs["LeftFinger1Proximal"], "finger1-1_L")
+        self.assertEqual(pairs["LeftFinger1Distal"], "finger1-3_L")
+        self.assertEqual(pairs["LeftFinger2Metacarpal"], "metacarpal1_L")
+        self.assertEqual(pairs["LeftFinger2Distal"], "finger2-3_L")
+        self.assertEqual(pairs["RightFinger5Metacarpal"], "metacarpal4_R")
+
     def test_no_duplicate_target_assignments(self):
         targets = [b["name"].replace(".", "_") for b in SKELETON["bones"]]
         result = map_bones(["Hips", "mixamorig:Hips", "LeftArm"], targets)
