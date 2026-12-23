@@ -85,6 +85,25 @@ jobs:
                 f"{report['rigged_count']} rigs; {report['facial_only_count']} facial-only; "
                 f"{report['import_error_count']} import errors.")
           PY
+      - name: Convert selected Mixamo motions to Human3D tracks
+        run: |
+          set -euo pipefail
+          blender --background --python tools/mocap/convert_mocap.py -- \
+            --input "$RUNNER_TEMP/mocap-source" \
+            --skeleton "app/src/main/assets/www/data/skeleton.json" \
+            --output "$RUNNER_TEMP/mocap-report/motions.json"
+          python - "$RUNNER_TEMP/mocap-report/motions.json" <<'PY'
+          import json, os, sys
+          p = sys.argv[1]
+          data = json.load(open(p, encoding="utf-8"))
+          motions = data.get("motions", [])
+          if len(motions) < 25: raise SystemExit(f"Too few converted motions: {len(motions)}")
+          if not all(m.get("tracks") and m.get("frame_count", 0) > 1 for m in motions):
+              raise SystemExit("One or more converted clips have empty animation tracks")
+          if os.path.getsize(p) > 30 * 1024 * 1024:
+              raise SystemExit("Motion catalog exceeds 30 MiB")
+          print(f"Converted {len(motions)} real MoCap clips; {os.path.getsize(p)} bytes.")
+          PY
       - name: Upload complete MoCap engineering report
         uses: actions/upload-artifact@v4
         with:
@@ -93,5 +112,6 @@ jobs:
             ${{ runner.temp }}/mocap-report/catalog.json
             ${{ runner.temp }}/mocap-report/inventory.md
             ${{ runner.temp }}/mocap-report/fbx-rigs.json
+            ${{ runner.temp }}/mocap-report/motions.json
           if-no-files-found: error
           retention-days: 90
