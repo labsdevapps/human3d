@@ -102,7 +102,16 @@ def nice_name(path):
     stem = re.sub(r"[_-]+", " ", stem)
     return stem.replace("mixamo", "").strip().title()
 
-def install_nla(arm, actions, start):
+def object_action_slot(action):
+    slots = list(getattr(action, "slots", []))
+    for slot in slots:
+        if str(getattr(slot, "target_id_type", "")) in ("OBJECT", "OB"):
+            return slot
+    if not slots and str(getattr(action, "id_root", "OBJECT")) == "OBJECT":
+        return None
+    return False
+
+def install_nla(arm, actions, start, slots_by_action):
     arm.animation_data_clear()
     ad = arm.animation_data_create()
     ad.use_nla = True
@@ -110,8 +119,9 @@ def install_nla(arm, actions, start):
         track = ad.nla_tracks.new()
         track.name = action.name[:60]
         strip = track.strips.new(action.name[:60], int(math.floor(start)), action)
-        if hasattr(strip, "action_slot") and hasattr(action, "slots") and len(action.slots):
-            strip.action_slot = action.slots[0]
+        slot = slots_by_action.get(action.name)
+        if slot is not None and hasattr(strip, "action_slot"):
+            strip.action_slot = slot
         strip.blend_type = "REPLACE"
         strip.extrapolation = "NOTHING"
         track.mute = False
@@ -137,9 +147,17 @@ def convert_one(bpy, archive, member, temp_dir, target_skel):
         source_to_target = {x["source"]: x["target"] for x in mapping["mapped"]}
         target_defs = {b["name"].replace(".", "_"): b for b in target_skel}
         ordered_targets = [b["name"].replace(".", "_") for b in target_skel]
-        by_take = {}
+        by_take, slots_by_action = {}, {}
+        skipped_actions = 0
         for action in bpy.data.actions:
+            slot = object_action_slot(action)
+            if slot is False:
+                skipped_actions += 1
+                continue
             by_take.setdefault(take_name(action), []).append(action)
+            if slot is not None:
+                slots_by_action[action.name] = slot
+        print(f"  {member.filename}: {sum(len(v) for v in by_take.values())} object actions; {skipped_actions} non-object actions skipped", flush=True)
         outputs = []
         scene = bpy.context.scene
         scene.render.fps = 30
@@ -153,7 +171,7 @@ def convert_one(bpy, archive, member, temp_dir, target_skel):
             start = min(float(a.frame_range[0]) for a in actions)
             end = max(float(a.frame_range[1]) for a in actions)
             if end <= start: continue
-            install_nla(arm, actions, start)
+            install_nla(arm, actions, start, slots_by_action)
             scene.frame_set(int(math.floor(start)))
             bpy.context.view_layer.update()
             arm_eval = arm.evaluated_get(depsgraph)
