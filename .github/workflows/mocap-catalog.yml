@@ -2,6 +2,8 @@ name: Inspect MoCap source assets
 
 on:
   workflow_dispatch:
+  release:
+    types: [published]
   push:
     branches: [main]
     paths:
