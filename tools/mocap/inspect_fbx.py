@@ -104,17 +104,10 @@ def main():
     args = args_after_separator()
     import bpy
 
-    # Register the legacy FBX importer directly from the pinned Blender 4.1
-    # add-on checkout. This avoids Blender 5 extension-repository discovery.
-    addon_dir = Path.home() / ".config" / "blender" / "5.0" / "scripts" / "addons"
-    sys.path.insert(0, str(addon_dir))
-    try:
-        import io_scene_fbx
-        io_scene_fbx.register()
-    except Exception as exc:
-        raise RuntimeError(f"Could not register io_scene_fbx importer: {type(exc).__name__}: {exc}") from exc
+    # Blender 5 ships the FBX importer in addons_core and registers it during
+    # startup. Re-registering io_scene_fbx raises "already registered".
     if not hasattr(bpy.ops.import_scene, "fbx"):
-        raise RuntimeError("io_scene_fbx registered but bpy.ops.import_scene.fbx is unavailable")
+        raise RuntimeError("Blender FBX importer is unavailable (bpy.ops.import_scene.fbx)")
 
     skeleton = json.loads(Path(args.skeleton).read_text(encoding="utf-8"))
     target_bones = [b["name"] for b in skeleton.get("bones", [])]
