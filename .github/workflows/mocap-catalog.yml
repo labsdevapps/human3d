@@ -28,10 +28,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$RUNNER_TEMP/mocap-source"
-          gh release download mocap-source-2026-12-23 \
-            --repo "${GITHUB_REPOSITORY}" \
-            --pattern "*.zip" \
-            --dir "$RUNNER_TEMP/mocap-source"
+          # gh release download omits draft releases. Read the draft release
+          # through the authenticated REST API and download its asset IDs.
+          RELEASE_JSON="$RUNNER_TEMP/mocap-release.json"
+          gh api "repos/${GITHUB_REPOSITORY}/releases/tags/mocap-source-2026-12-23" > "$RELEASE_JSON"
+          python - "$RELEASE_JSON" "$RUNNER_TEMP/mocap-source" <<'PY'
+          import json, os, subprocess, sys
+          data = json.load(open(sys.argv[1], encoding="utf-8"))
+          out = sys.argv[2]
+          os.makedirs(out, exist_ok=True)
+          assets = [a for a in data.get("assets", []) if a["name"].lower().endswith(".zip")]
+          if not assets:
+              raise SystemExit("No ZIP assets found in MoCap draft release")
+          for asset in assets:
+              target = os.path.join(out, asset["name"])
+              url = f"repos/${GITHUB_REPOSITORY}/releases/assets/{asset['id']}"
+              with open(target, "wb") as f:
+                  subprocess.run(["gh", "api", url, "-H", "Accept: application/octet-stream"], stdout=f, check=True)
+              if os.path.getsize(target) != asset["size"]:
+                  raise SystemExit(f"Asset size mismatch: {asset['name']}")
+          PY
           echo "Downloaded source archives:"
           ls -lh "$RUNNER_TEMP/mocap-source"
 
