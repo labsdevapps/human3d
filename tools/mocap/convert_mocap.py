@@ -11,7 +11,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from retarget_map import map_bones
 
-FPS_OUT = 30
+FPS_OUT = 24
 CATEGORY = {
     "Combat.zip": ("dovus", "Aksiyon"),
     "EVERYDAY-IDLES-MOCAP.zip": ("gunluk", "Günlük"),
