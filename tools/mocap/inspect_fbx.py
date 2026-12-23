@@ -104,17 +104,17 @@ def main():
     args = args_after_separator()
     import bpy
 
-    # Blender 4.2+ distributes FBX I/O as an extension rather than always
-    # registering the legacy operator at startup. Try both module names.
-    import addon_utils
-    for module_name in ("io_scene_fbx", "bl_ext.blender_org.io_scene_fbx"):
-        try:
-            addon_utils.enable(module_name, default_set=True, persistent=True)
-        except Exception:
-            pass
+    # Register the legacy FBX importer directly from the pinned Blender 4.1
+    # add-on checkout. This avoids Blender 5 extension-repository discovery.
+    addon_dir = Path.home() / ".config" / "blender" / "5.0" / "scripts" / "addons"
+    sys.path.insert(0, str(addon_dir))
+    try:
+        import io_scene_fbx
+        io_scene_fbx.register()
+    except Exception as exc:
+        raise RuntimeError(f"Could not register io_scene_fbx importer: {type(exc).__name__}: {exc}") from exc
     if not hasattr(bpy.ops.import_scene, "fbx"):
-        available = [m.__name__ for m in addon_utils.modules() if "fbx" in m.__name__.lower()]
-        raise RuntimeError("FBX importer operator is unavailable; FBX-related modules: " + repr(available))
+        raise RuntimeError("io_scene_fbx registered but bpy.ops.import_scene.fbx is unavailable")
 
     skeleton = json.loads(Path(args.skeleton).read_text(encoding="utf-8"))
     target_bones = [b["name"] for b in skeleton.get("bones", [])]
