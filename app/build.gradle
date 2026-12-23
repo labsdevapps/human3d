@@ -1,5 +1,9 @@
 plugins { id 'com.android.application' }
 android {
+    sourceSets {
+        main { assets.srcDirs = ['src/main/assets'] }
+    }
+    androidResources { noCompress += ['gz'] }
     namespace 'com.labsdevapps.human3d'
     compileSdk 37
     defaultConfig {
