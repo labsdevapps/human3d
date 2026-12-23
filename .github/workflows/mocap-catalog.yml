@@ -73,11 +73,21 @@ jobs:
 
       - name: Inspect representative FBX rigs and animation takes
         run: |
+          set -euo pipefail
           blender --background --python tools/mocap/inspect_fbx.py -- \
             --input "$RUNNER_TEMP/mocap-source" \
             --skeleton "app/src/main/assets/www/data/skeleton.json" \
             --output "$RUNNER_TEMP/mocap-report/fbx-rigs.json" \
             --per-archive 2
+          test -s "$RUNNER_TEMP/mocap-report/fbx-rigs.json"
+          python - "$RUNNER_TEMP/mocap-report/fbx-rigs.json" <<'PY'
+          import json, sys
+          report = json.load(open(sys.argv[1], encoding="utf-8"))
+          count = report.get("successful_samples", 0)
+          if count < 1:
+              raise SystemExit("No FBX sample imported with an armature")
+          print(f"Validated FBX rig report: {count}/{report.get('sample_count', 0)} samples imported")
+          PY
 
       - name: Upload inventory report
         uses: actions/upload-artifact@v4
