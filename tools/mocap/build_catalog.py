@@ -26,7 +26,7 @@ def inspect_archive(path):
                 "path": name,
                 "format": suffix[1:],
                 "bytes": info.file_size,
-                "archive": path.name,
+                "archive": PurePosixPath(path).name,
             })
     return rows
 
