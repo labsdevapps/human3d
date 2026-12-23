@@ -62,7 +62,7 @@ jobs:
       - name: Install Blender for FBX inspection
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender git
+          sudo apt-get install -y blender git python3-numpy
           # Blender 5 no longer bundles every legacy importer. Install the
           # maintained 4.1 FBX importer as a legacy add-on for headless CI.
           git clone --depth 1 --filter=blob:none --sparse --branch blender-v4.1-release https://github.com/blender/blender-addons.git "$RUNNER_TEMP/blender-addons"
@@ -70,6 +70,7 @@ jobs:
           mkdir -p "$HOME/.config/blender/5.0/scripts/addons"
           cp -R "$RUNNER_TEMP/blender-addons/io_scene_fbx" "$HOME/.config/blender/5.0/scripts/addons/"
           blender --version
+          blender --background --python-expr "import numpy; print('Blender NumPy:', numpy.__version__)"
 
       - name: Inspect representative FBX rigs and animation takes
         run: |
