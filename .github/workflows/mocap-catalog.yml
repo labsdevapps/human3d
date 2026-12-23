@@ -42,7 +42,7 @@ jobs:
               raise SystemExit("No ZIP assets found in MoCap draft release")
           for asset in assets:
               target = os.path.join(out, asset["name"])
-              url = f"repos/${GITHUB_REPOSITORY}/releases/assets/{asset['id']}"
+              url = f"repos/{os.environ['GITHUB_REPOSITORY']}/releases/assets/{asset['id']}"
               with open(target, "wb") as f:
                   subprocess.run(["gh", "api", url, "-H", "Accept: application/octet-stream"], stdout=f, check=True)
               if os.path.getsize(target) != asset["size"]:
