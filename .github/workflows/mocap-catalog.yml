@@ -30,7 +30,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$RUNNER_TEMP/mocap-source"
-          # Download the published source release through the authenticated REST API.
           RELEASE_JSON="$RUNNER_TEMP/mocap-release.json"
           gh api "repos/${GITHUB_REPOSITORY}/releases/tags/mocap-source-2026-12-23" > "$RELEASE_JSON"
           python - "$RELEASE_JSON" "$RUNNER_TEMP/mocap-source" <<'PY'
@@ -59,18 +58,17 @@ jobs:
             --output "$RUNNER_TEMP/mocap-report"
           cat "$RUNNER_TEMP/mocap-report/inventory.md"
 
-      - name: Install Blender for FBX inspection
+      - name: Install pinned Blender 4.5
         run: |
-          sudo apt-get update
-          sudo apt-get install -y blender git python3-numpy
-          # Blender 5 no longer bundles every legacy importer. Install the
-          # maintained 4.1 FBX importer as a legacy add-on for headless CI.
-          git clone --depth 1 --filter=blob:none --sparse --branch blender-v4.1-release https://github.com/blender/blender-addons.git "$RUNNER_TEMP/blender-addons"
-          git -C "$RUNNER_TEMP/blender-addons" sparse-checkout set io_scene_fbx
-          mkdir -p "$HOME/.config/blender/5.0/scripts/addons"
-          cp -R "$RUNNER_TEMP/blender-addons/io_scene_fbx" "$HOME/.config/blender/5.0/scripts/addons/"
-          blender --version
-          blender --background --python-expr "import numpy; print('Blender NumPy:', numpy.__version__)"
+          set -euo pipefail
+          BLENDER_ARCHIVE="blender-4.5.0-linux-x64.tar.xz"
+          curl -fL --retry 3 "https://download.blender.org/release/Blender4.5/$BLENDER_ARCHIVE" -o "$RUNNER_TEMP/$BLENDER_ARCHIVE"
+          tar -xJf "$RUNNER_TEMP/$BLENDER_ARCHIVE" -C "$RUNNER_TEMP"
+          BLENDER_DIR="$RUNNER_TEMP/blender-4.5.0-linux-x64"
+          test -x "$BLENDER_DIR/blender"
+          echo "$BLENDER_DIR" >> "$GITHUB_PATH"
+          "$BLENDER_DIR/blender" --version
+          "$BLENDER_DIR/blender" --background --python-expr "import bpy; print('FBX operator:', hasattr(bpy.ops.import_scene, 'fbx'))"
 
       - name: Inspect representative FBX rigs and animation takes
         run: |
