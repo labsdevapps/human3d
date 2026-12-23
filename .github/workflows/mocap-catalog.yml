@@ -16,15 +16,14 @@ permissions:
 jobs:
   inventory:
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Prepare Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
       - name: Download original MoCap archives
         env:
           GH_TOKEN: ${{ github.token }}
@@ -36,28 +35,23 @@ jobs:
           import json, os, subprocess, sys
           data = json.load(open(sys.argv[1], encoding="utf-8"))
           out = sys.argv[2]
-          os.makedirs(out, exist_ok=True)
           assets = [a for a in data.get("assets", []) if a["name"].lower().endswith(".zip")]
-          if not assets:
-              raise SystemExit("No ZIP assets found in the MoCap source release")
+          if not assets: raise SystemExit("No ZIP assets found in the MoCap source release")
           for asset in assets:
               target = os.path.join(out, asset["name"])
               url = f"repos/{os.environ['GITHUB_REPOSITORY']}/releases/assets/{asset['id']}"
               with open(target, "wb") as f:
                   subprocess.run(["gh", "api", url, "-H", "Accept: application/octet-stream"], stdout=f, check=True)
-              if os.path.getsize(target) != asset["size"]:
-                  raise SystemExit(f"Asset size mismatch: {asset['name']}")
+              if os.path.getsize(target) != asset["size"]: raise SystemExit(f"Asset size mismatch: {asset['name']}")
           PY
-          echo "Downloaded source archives:"
           ls -lh "$RUNNER_TEMP/mocap-source"
-
-      - name: Build FBX and motion inventory
+      - name: Build complete source inventory
         run: |
-          python tools/mocap/build_catalog.py \
-            --input "$RUNNER_TEMP/mocap-source" \
-            --output "$RUNNER_TEMP/mocap-report"
+          python tools/mocap/build_catalog.py --input "$RUNNER_TEMP/mocap-source" --output "$RUNNER_TEMP/mocap-report"
           cat "$RUNNER_TEMP/mocap-report/inventory.md"
-
+      - name: Test retarget mapping
+        run: |
+          python -m unittest discover -s tools/mocap/tests -v
       - name: Install pinned Blender 4.5
         run: |
           set -euo pipefail
@@ -68,32 +62,36 @@ jobs:
           test -x "$BLENDER_DIR/blender"
           echo "$BLENDER_DIR" >> "$GITHUB_PATH"
           "$BLENDER_DIR/blender" --version
-          "$BLENDER_DIR/blender" --background --python-expr "import bpy; print('FBX operator:', hasattr(bpy.ops.import_scene, 'fbx'))"
-
-      - name: Inspect representative FBX rigs and animation takes
+      - name: Inspect ALL FBX rigs, takes and retarget mappings
         run: |
           set -euo pipefail
           blender --background --python tools/mocap/inspect_fbx.py -- \
             --input "$RUNNER_TEMP/mocap-source" \
             --skeleton "app/src/main/assets/www/data/skeleton.json" \
             --output "$RUNNER_TEMP/mocap-report/fbx-rigs.json" \
-            --per-archive 2
-          test -s "$RUNNER_TEMP/mocap-report/fbx-rigs.json"
-          python - "$RUNNER_TEMP/mocap-report/fbx-rigs.json" <<'PY'
+            --all
+          python - "$RUNNER_TEMP/mocap-report/catalog.json" "$RUNNER_TEMP/mocap-report/fbx-rigs.json" <<'PY'
           import json, sys
-          report = json.load(open(sys.argv[1], encoding="utf-8"))
-          count = report.get("successful_samples", 0)
-          if count < 1:
-              raise SystemExit("No FBX sample imported with an armature")
-          print(f"Validated FBX rig report: {count}/{report.get('sample_count', 0)} samples imported")
+          catalog = json.load(open(sys.argv[1], encoding="utf-8"))
+          report = json.load(open(sys.argv[2], encoding="utf-8"))
+          expected = sum(1 for a in catalog["assets"] if a["format"] == "fbx")
+          if report["sample_count"] != expected:
+              raise SystemExit(f"Incomplete FBX scan: {report['sample_count']}/{expected}")
+          if report["rigged_count"] < 1:
+              raise SystemExit("No usable armature found")
+          if report["import_error_count"] > max(5, int(expected * 0.02)):
+              raise SystemExit(f"Import errors exceed 2% budget: {report['import_error_count']}")
+          print(f"Full scan passed: {report['sample_count']}/{expected} FBX; "
+                f"{report['rigged_count']} rigs; {report['facial_only_count']} facial-only; "
+                f"{report['import_error_count']} import errors.")
           PY
-
-      - name: Upload inventory report
+      - name: Upload complete MoCap engineering report
         uses: actions/upload-artifact@v4
         with:
-          name: human3d-mocap-inventory
+          name: human3d-mocap-full-report
           path: |
             ${{ runner.temp }}/mocap-report/catalog.json
             ${{ runner.temp }}/mocap-report/inventory.md
             ${{ runner.temp }}/mocap-report/fbx-rigs.json
           if-no-files-found: error
+          retention-days: 90
