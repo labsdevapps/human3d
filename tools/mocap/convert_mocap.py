@@ -118,7 +118,7 @@ def install_nla(arm, actions, start):
 
 def q_values(q):
     q = q.normalized()
-    return [round(float(q.x), 6), round(float(q.y), 6), round(float(q.z), 6), round(float(q.w), 6)]
+    return [int(round(max(-1.0, min(1.0, float(v))) * 32767)) for v in (q.x, q.y, q.z, q.w)]
 
 def convert_one(bpy, archive, member, temp_dir, target_skel):
     clear_scene(bpy)
@@ -261,7 +261,8 @@ def main():
         raise SystemExit(f"Only {len(motions)} usable motions were converted; need at least 25")
     out = Path(args.output); out.parent.mkdir(parents=True, exist_ok=True)
     payload = {"schema": 1, "tool": "Blender " + bpy.app.version_string,
-               "fps": FPS_OUT, "motion_count": len(motions), "motions": motions}
+               "fps": FPS_OUT, "quaternion_encoding": "snorm16",
+               "motion_count": len(motions), "motions": motions}
     out.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print("MoCap conversion passed: " + json.dumps({
         "motion_count": len(motions),
