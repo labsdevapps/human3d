@@ -54,7 +54,7 @@ def inspect_one(bpy, archive, member, temp_root):
     with zipfile.ZipFile(archive) as zf, zf.open(member) as src, extracted.open("wb") as dst:
         shutil.copyfileobj(src, dst)
     try:
-        bpy.ops.import_scene.fbx(filepath=str(extracted), use_anim=True)
+        bpy.ops.import_scene.fbx(filepath=str(extracted))
         armatures = []
         for obj in bpy.context.scene.objects:
             if obj.type != "ARMATURE":
