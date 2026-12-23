@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse, json, re, shutil, sys, tempfile, traceback, zipfile
 from pathlib import Path, PurePosixPath
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from retarget_map import map_bones
 
 def args_after_separator():
