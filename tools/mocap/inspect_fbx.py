@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import traceback
 import zipfile
 from pathlib import Path, PurePosixPath
 
@@ -92,6 +93,7 @@ def inspect_one(bpy, archive, member, temp_root):
             "fbx_bytes": member.file_size,
             "status": "import_error",
             "error": f"{type(exc).__name__}: {exc}",
+            "traceback": traceback.format_exc(limit=12),
         }
     finally:
         try:
@@ -108,6 +110,9 @@ def main():
     # startup. Re-registering io_scene_fbx raises "already registered".
     if not hasattr(bpy.ops.import_scene, "fbx"):
         raise RuntimeError("Blender FBX importer is unavailable (bpy.ops.import_scene.fbx)")
+
+    importer_properties = sorted(p.identifier for p in bpy.ops.import_scene.fbx.get_rna_type().properties)
+    print("FBX importer properties: " + ", ".join(importer_properties))
 
     skeleton = json.loads(Path(args.skeleton).read_text(encoding="utf-8"))
     target_bones = [b["name"] for b in skeleton.get("bones", [])]
@@ -129,6 +134,7 @@ def main():
     report = {
         "schema": 1,
         "tool": "Blender " + bpy.app.version_string,
+        "fbx_importer_properties": importer_properties,
         "target_skeleton": {
             "file": args.skeleton,
             "bone_count": len(target_bones),
@@ -149,6 +155,7 @@ def main():
         print(f"{sample['status']}: {sample['archive']} :: {sample['fbx_path']}")
         if sample.get("error"):
             print(f"  ERROR: {sample['error']}")
+            print(sample.get("traceback", ""))
         for arm in sample.get("armatures", []):
             print(f"  armature={arm['object']} bones={arm['bone_count']}")
         for action in sample.get("actions", []):
