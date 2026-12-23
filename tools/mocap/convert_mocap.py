@@ -186,7 +186,7 @@ def convert_one(bpy, archive, member, temp_dir, target_skel):
             height = max((p.z for p in heads), default=1) - min((p.z for p in heads), default=0)
             height = max(float(height), 1e-5)
             source_fps = float(scene.render.fps) / float(scene.render.fps_base)
-            count = max(2, int(math.ceil((end - start) / source_fps * FPS_OUT)) + 1)
+            count = max(2, int(math.floor((end - start) / source_fps * FPS_OUT)) + 1)
             tracks = {}
             previous = {}
             root_pos = []
