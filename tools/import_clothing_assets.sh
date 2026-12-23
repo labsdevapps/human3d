@@ -111,11 +111,11 @@ for file in body_mesh.bin targets.bin targets.json skeleton.json skin.bin mouth.
 done
 # Keep the full-fidelity binary, but store it gzip-compressed so GitHub's 100 MB
 # per-file limit is not exceeded. The app inflates it at load time.
-gzip -9 -c "$TMP/generated/clothes.bin" > "$DATA/clothes.bin.gz"
+gzip -9 -c "$TMP/generated/clothes.bin" > "$DATA/clothes.data"
 rm -f "$DATA/clothes.bin"
-size="$(stat -c '%s' "$DATA/clothes.bin.gz")"
+size="$(stat -c '%s' "$DATA/clothes.data")"
 if [ "$size" -ge 100000000 ]; then
-  echo "Compressed clothes.bin.gz still exceeds GitHub's 100 MB limit: $size bytes"
+  echo "Compressed clothes.data still exceeds GitHub's 100 MB limit: $size bytes"
   exit 4
 fi
 echo "Compressed clothes data: $size bytes"
