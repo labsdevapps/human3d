@@ -145,8 +145,6 @@ def main():
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Inspected {len(results)} FBX samples; {report['successful_samples']} imported with armatures.")
     print(f"Found {len(source_names)} distinct source bone names.")
-    if report["successful_samples"] == 0:
-        raise SystemExit("FBX inspection failed: no sampled file imported with an armature.")
     for sample in results:
         print(f"{sample['status']}: {sample['archive']} :: {sample['fbx_path']}")
         if sample.get("error"):
@@ -155,6 +153,9 @@ def main():
             print(f"  armature={arm['object']} bones={arm['bone_count']}")
         for action in sample.get("actions", []):
             print(f"  action={action['name']} frames={action['frame_start']}-{action['frame_end']}")
+    if report["successful_samples"] == 0:
+        errors = [x.get("error", x["status"]) for x in results]
+        raise SystemExit("FBX inspection failed: no sampled file imported with an armature. Details: " + " | ".join(errors))
 
 
 if __name__ == "__main__":
