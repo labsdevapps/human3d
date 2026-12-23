@@ -19,6 +19,8 @@ class RetargetMapTests(unittest.TestCase):
         ], targets)
         pairs = {x["source"]: x["target"] for x in result["mapped"]}
         self.assertEqual(pairs["mixamorig:Hips"], "root")
+        self.assertEqual(pairs["mixamorig:Spine"], "spine05")
+        self.assertEqual(pairs["mixamorig:Spine1"], "spine04")
         self.assertEqual(pairs["mixamorig:LeftArm"], "upperarm01_L")
         self.assertEqual(pairs["mixamorig:RightUpLeg"], "upperleg01_R")
         self.assertGreaterEqual(result["mapped_count"], 10)
