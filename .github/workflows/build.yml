@@ -12,7 +12,6 @@ on:
       - tools/clothes/**
       - app/src/main/assets/www/data/**
       - .github/workflows/import-clothing.yml
-      - .github/workflows/build.yml
   workflow_run:
     workflows: ["Import expanded clothing wardrobe"]
     types: [completed]
