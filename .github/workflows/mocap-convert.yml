@@ -13,6 +13,10 @@ permissions:
   contents: write
   actions: write
 
+concurrency:
+  group: human3d-mocap-convert
+  cancel-in-progress: true
+
 jobs:
   convert:
     runs-on: ubuntu-latest
@@ -101,9 +105,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          MOTION_FILE="app/src/main/assets/www/data/mocap/motions.json"
+          cp "$MOTION_FILE" "$RUNNER_TEMP/motions.json"
+          git fetch origin main
+          git reset --hard origin/main
+          mkdir -p "$(dirname "$MOTION_FILE")"
+          cp "$RUNNER_TEMP/motions.json" "$MOTION_FILE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/src/main/assets/www/data/mocap/motions.json
+          git add "$MOTION_FILE"
           if git diff --cached --quiet; then
             echo "Motion library unchanged."
           else
