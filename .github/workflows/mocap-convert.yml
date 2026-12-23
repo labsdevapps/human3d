@@ -1,0 +1,120 @@
+name: Build production MoCap clips
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/mocap/convert_mocap.py"
+      - "tools/mocap/retarget_map.py"
+      - ".github/workflows/mocap-convert.yml"
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Prepare Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download selected ready-made motion packs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mocap-source"
+          gh api "repos/${GITHUB_REPOSITORY}/releases/tags/mocap-source-2026-12-23" > "$RUNNER_TEMP/release.json"
+          python - "$RUNNER_TEMP/release.json" "$RUNNER_TEMP/mocap-source" <<'PY'
+          import json, os, subprocess, sys
+          data = json.load(open(sys.argv[1], encoding="utf-8"))
+          wanted = {
+              "Combat.zip",
+              "EVERYDAY-IDLES-MOCAP.zip",
+              "MARTIAL-ARTS-MOCAP.zip",
+              "WALK-RUN-CYCLES-MOCAP.zip",
+          }
+          assets = {a["name"]: a for a in data.get("assets", [])}
+          missing = wanted - assets.keys()
+          if missing: raise SystemExit("Missing release assets: " + ", ".join(sorted(missing)))
+          for name in sorted(wanted):
+              asset = assets[name]
+              target = os.path.join(sys.argv[2], name)
+              endpoint = f"repos/{os.environ['GITHUB_REPOSITORY']}/releases/assets/{asset['id']}"
+              with open(target, "wb") as out:
+                  subprocess.run(["gh", "api", endpoint, "-H", "Accept: application/octet-stream"], stdout=out, check=True)
+              if os.path.getsize(target) != asset["size"]:
+                  raise SystemExit(f"Asset size mismatch: {name}")
+              print(f"Verified {name}: {asset['size']} bytes")
+          PY
+      - name: Install pinned Blender 4.5
+        run: |
+          set -euo pipefail
+          ARCHIVE="blender-4.5.0-linux-x64.tar.xz"
+          curl -fL --retry 3 "https://download.blender.org/release/Blender4.5/$ARCHIVE" -o "$RUNNER_TEMP/$ARCHIVE"
+          tar -xJf "$RUNNER_TEMP/$ARCHIVE" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-4.5.0-linux-x64" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/blender-4.5.0-linux-x64/blender" --version
+      - name: Convert and validate real MoCap clips
+        run: |
+          set -euo pipefail
+          mkdir -p app/src/main/assets/www/data/mocap
+          blender --background --python tools/mocap/convert_mocap.py -- \
+            --input "$RUNNER_TEMP/mocap-source" \
+            --skeleton "app/src/main/assets/www/data/skeleton.json" \
+            --output "app/src/main/assets/www/data/mocap/motions.json"
+          python - "app/src/main/assets/www/data/mocap/motions.json" <<'PY'
+          import json, os, sys
+          path = sys.argv[1]
+          data = json.load(open(path, encoding="utf-8"))
+          motions = data.get("motions", [])
+          if data.get("quaternion_encoding") != "snorm16":
+              raise SystemExit("Unexpected quaternion encoding")
+          if len(motions) < 25:
+              raise SystemExit(f"Only {len(motions)} motions converted")
+          if not {"temel", "gunluk", "dovus"}.issubset({m.get("category") for m in motions}):
+              raise SystemExit("A required motion category is missing")
+          for motion in motions:
+              n = motion.get("frame_count", 0)
+              if n < 2 or not motion.get("tracks"):
+                  raise SystemExit(f"Empty clip: {motion.get('id')}")
+              for bone, track in motion["tracks"].items():
+                  if len(track.get("q", [])) != n:
+                      raise SystemExit(f"Quaternion sample mismatch: {motion['id']} / {bone}")
+                  if any(len(q) != 4 or any(abs(int(v)) > 32767 for v in q) for q in track["q"]):
+                      raise SystemExit(f"Invalid quaternion sample: {motion['id']} / {bone}")
+          size = os.path.getsize(path)
+          if size > 30 * 1024 * 1024:
+              raise SystemExit(f"Motion library too large: {size} bytes")
+          print(f"Validated {len(motions)} MoCap clips, {size} bytes.")
+          PY
+      - name: Commit converted motion library to main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/assets/www/data/mocap/motions.json
+          if git diff --cached --quiet; then
+            echo "Motion library unchanged."
+          else
+            git commit -m "Add retargeted real MoCap motion library"
+            git push origin HEAD:main
+          fi
+          git rev-parse HEAD
+      - name: Upload converted motion library
+        uses: actions/upload-artifact@v4
+        with:
+          name: human3d-mocap-converted
+          path: app/src/main/assets/www/data/mocap/motions.json
+          if-no-files-found: error
+          retention-days: 90
