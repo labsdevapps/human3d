@@ -9,8 +9,8 @@ $('#communityCreate').addEventListener('click', async () => {
   if (running) return;
   const input = $('#communityCount');
   const count = Number(input.value);
-  if (!Number.isSafeInteger(count) || count < 2) {
-    toast('En az 2 karakter girmelisin.');
+  if (!Number.isSafeInteger(count) || count < 2 || count > 100) {
+    toast('2 ile 100 arasında karakter sayısı girmelisin.');
     input.focus();
     return;
   }
