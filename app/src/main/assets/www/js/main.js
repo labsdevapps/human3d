@@ -675,6 +675,17 @@ const firstCloth = (kind, gender) => {
           o.pants = bottom !== 'none' ? bottom : firstCloth('pants', gender);
         }
         applyWish(o, window.__wish && window.__wish.ov, data);
+        // Metinle verilen isteklerden sonra da cinsiyet/tek parça kurallarını koru.
+        const finalGender = Number(o.gender) >= 50 ? 'male' : 'female';
+        const validCloth = (kind, name) => data.clothes.variants.some(v =>
+          v.kind === kind && v.name === name &&
+          (v.gender === finalGender || v.gender === 'unisex') &&
+          !CLOTH_QUALITY_BLOCKLIST.has(v.name));
+        for (const kind of ['suit', 'pants', 'shoes', 'hat']) {
+          if (o[kind] && o[kind] !== 'none' && !validCloth(kind, o[kind])) o[kind] = firstCloth(kind, finalGender);
+        }
+        if (isFullBodyCloth(o.suit)) o.pants = 'none';
+        else if (!o.pants || o.pants === 'none') o.pants = firstCloth('pants', finalGender);
         await applyChar(minorSafe(o), { silent: true });
         // Kaş ve kirpik varyasyonlarını da mevcut seçim alanlarına uygula.
         if (brows.length) { const b = randomPick(brows).name; $('#browSel').value = b; view.setHair('brow', b); }
