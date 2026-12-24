@@ -709,7 +709,9 @@ export class View {
   fitCloth(tp) {
     const CL = this.d.clothes, P = this.geo.attributes.position.array, N = this.geo.attributes.normal.array;
     const S = [0, 1, 2].map(k => { const [a, b, den] = CL.scale[k]; return Math.abs(tp[a * 3 + k] - tp[b * 3 + k]) / den; });
-    const bodySurface = (this.selC.suit || this.selC.pants) ? this.buildBodyGrid(tp) : null;
+    // Ayakkabılar da ayak derisinin içine gömülmemeli; aynı üçgen-yüzey
+    // uyumunu kullanarak ayak üstü ve yanlarda açıkta kalan bölgeleri kapat.
+    const bodySurface = (this.selC.suit || this.selC.pants || this.selC.shoes) ? this.buildBodyGrid(tp) : null;
     for (const k of ['suit', 'shoes', 'hat', 'pants', ...this.ACCK]) {
       const s = this.selC[k]; if (!s) continue;
       const base = this.slot[k];
@@ -720,6 +722,7 @@ export class View {
       if (k === 'hat') this.pushHat(s, base);
       else if (k === 'suit') this.clearBody(tp, P, base, s.nV, 0.19, 0.75, bodySurface);
       else if (k === 'pants') this.clearBody(tp, P, base, s.nV, 0.20, 0.75, bodySurface);
+      else if (k === 'shoes') this.clearBody(tp, P, base, s.nV, 0.14, 0.42, bodySurface);
       // normaller: giysinin kendi üçgenlerinden (gövde normalleri bu köşelerde yok). Üçgenler her yüzey için
       // ters yönlü bir çift olarak yazılmış; normal için yalnızca çiftin ilk üçgeni kullanılır.
       N.fill(0, base * 3, (base + s.nV) * 3);
