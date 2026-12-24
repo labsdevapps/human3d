@@ -25,6 +25,8 @@ $('#communityCreate').addEventListener('click', async () => {
   running = true;
   const button = $('#communityCreate');
   const progress = $('#communityProgress');
+  const format = $('#communityFormat').value;
+  const extension = format === 'gltf' ? 'gltf' : 'glb';
   button.disabled = true;
   input.disabled = true;
   let completed = 0;
@@ -44,21 +46,22 @@ $('#communityCreate').addEventListener('click', async () => {
         .filter(clip => !(minor && clip.adult))
         .map(clip => clip.id);
 
-      progress.textContent = `${i} / ${count}: ${record.fileBase} GLB hazırlanıyor…`;
-      const glb = await buildGLB(view, animationIds, true);
-      await saveGLB(glb, record.fileBase + '.glb');
-
-      progress.textContent = `${i} / ${count}: ${record.fileBase} glTF hazırlanıyor…`;
-      const gltf = await buildGLB(view, animationIds, false);
-      await saveGLTF(gltf, record.fileBase + '.gltf');
+      progress.textContent = `${i} / ${count}: ${record.fileBase}.${extension} hazırlanıyor…`;
+      if (extension === 'glb') {
+        const glb = await buildGLB(view, animationIds, true);
+        await saveGLB(glb, record.fileBase + '.glb');
+      } else {
+        const gltf = await buildGLB(view, animationIds, false);
+        await saveGLTF(gltf, record.fileBase + '.gltf');
+      }
 
       completed++;
       progress.textContent = `${completed} / ${count} karakter kaydedildi.`;
       // Büyük sayılarda arayüzün çizim yapmasına fırsat ver.
       await new Promise(resolve => setTimeout(resolve, 30));
     }
-    toast(`${completed} karakter Kaydedilenler'e ve telefona kaydedildi.`);
-    progress.textContent = `Tamamlandı: ${completed} / ${count}. Her karakter için GLB + glTF oluşturuldu.`;
+    toast(`${completed} karakter Kaydedilenler'e ve telefona ${extension.toUpperCase()} olarak kaydedildi.`);
+    progress.textContent = `Tamamlandı: ${completed} / ${count}. Her karakter için yalnızca ${extension.toUpperCase()} dosyası oluşturuldu.`;
   } catch (error) {
     const message = error?.message || String(error);
     progress.textContent = `İşlem ${current}. karakterde durdu. Tamamlanan: ${completed}. Hata: ${message}`;
