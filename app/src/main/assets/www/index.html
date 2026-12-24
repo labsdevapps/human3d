@@ -307,6 +307,20 @@ span.thumb{display:grid;place-items:center;font-size:24px}
     btn.setAttribute('aria-expanded', on);
   };
   btn.onclick = () => setOpen(true);
+  // Yan menü sekmeleri: Kaydedilenler / Topluluk Oluştur
+  el('menuTabs').addEventListener('click', event => {
+    const tab = event.target.closest('button[data-m]');
+    if (!tab) return;
+    const selected = tab.dataset.m;
+    el('menuTabs').querySelectorAll('button[data-m]').forEach(item => {
+      const active = item === tab;
+      item.classList.toggle('on', active);
+      item.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('#menuBody .mpane').forEach(pane => {
+      pane.hidden = pane.dataset.m !== selected;
+    });
+  });
   el('aboutBtn').onclick = () => {
     const text = el('aboutText'); text.hidden = !text.hidden;
     el('aboutBtn').setAttribute('aria-expanded', !text.hidden);
