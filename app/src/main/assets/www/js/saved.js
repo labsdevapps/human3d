@@ -25,7 +25,7 @@ export const toast = t => {
 };
 const ready = () => !$('#loading');
 
-function capture() {
+export function capture() {
   const s = { range: {}, select: {}, row: {}, face: {} };
   for (const id of RANGES) s.range[id] = $('#' + id).value;
   for (const id of SELECTS) s.select[id] = $('#' + id).value;
@@ -57,7 +57,7 @@ async function restore(s) {
 
 // Ekrandaki karakterin tüm vücudunu kare küçük resim olarak çeker.
 // Kullanıcının kamerası değişmez; çizim alanı aynı anda eski haline döner.
-function snapshot() {
+export function snapshot() {
   const view = window.mh && window.mh.view;
   if (!view) return '';
   try {
@@ -117,6 +117,35 @@ function render() {
     };
     row.append(open, del); box.append(row);
   }
+}
+
+
+export function nextExportNo() {
+  const key = 'mh3d.exportNo';
+  let n = 0;
+  try { n = Number(localStorage.getItem(key)) || 0; } catch (e) {}
+  n += 1;
+  try { localStorage.setItem(key, String(n)); } catch (e) {}
+  return n;
+}
+
+export function saveGeneratedCharacter() {
+  if (!ready()) throw new Error('Karakter motoru henüz hazır değil');
+  const list = load(), state = capture();
+  const no = Math.max(0, ...list.map(x => Number(x.no) || 0)) + 1;
+  const sex = Number(state.range.gender) < 50 ? 'kadin' : 'erkek';
+  const age = Math.round(Number(state.range.age));
+  const fileBase = `karakter_${String(no).padStart(4, '0')}_${sex}_${age}yas`;
+  const id = String(Date.now()) + '-' + no;
+  const date = new Date().toLocaleDateString('tr-TR');
+  list.unshift({
+    id, no, fileBase, name: `Karakter ${String(no).padStart(4, '0')}`,
+    info: `${sex === 'kadin' ? 'Kadın' : 'Erkek'} · ${age} yaş · ${date}`,
+    state, thumb: snapshot(), safe: true
+  });
+  if (!store(list)) throw new Error('Karakter Kaydedilenler listesine yazılamadı');
+  render();
+  return { no, age, sex, fileBase };
 }
 
 $('#saveChar').onclick = () => {
