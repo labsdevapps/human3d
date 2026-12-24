@@ -504,9 +504,34 @@ export class View {
       const s = this.sel[k]; if (!s) continue;
       for (let i = 0; i < s.nTri * 3; i++) ix[n++] = H.tris[s.tOff * 3 + i] + this.slot[k];
     }
+    // İki parçalı kıyafetlerde pantolonun üst kenarı üst giysinin gövde eteğinin
+    // üzerine çizilmesin. Üst giysinin merkez gövdedeki en alt noktası sınır kabul edilir.
+    let suitHemY = -Infinity;
+    const upper = this.selC.suit, P = g.attributes.position.array;
+    if (upper && this.selC.pants) {
+      const base = this.slot.suit;
+      for (let i = 0; i < upper.nV; i++) {
+        const o = (base + i) * 3;
+        if (Math.abs(P[o]) < 0.34) suitHemY = Math.max(suitHemY, P[o + 1]);
+      }
+      // Etek ucu için en alt merkez nokta gerekir; yüksek uçları değil, merkez hattının
+      // en düşük gövde seviyesini kullan.
+      suitHemY = Infinity;
+      for (let i = 0; i < upper.nV; i++) {
+        const o = (base + i) * 3;
+        if (Math.abs(P[o]) < 0.34) suitHemY = Math.min(suitHemY, P[o + 1]);
+      }
+    }
     for (const k of ['suit', 'shoes', 'hat', 'pants', ...this.ACCK]) {
       const s = this.selC[k]; if (!s) continue;
-      for (let i = 0; i < s.nTri * 3; i++) ix[n++] = CL.tris[s.tOff * 3 + i] + this.slot[k];
+      for (let t = 0; t < s.nTri; t++) {
+        const a = CL.tris[(s.tOff + t) * 3], b = CL.tris[(s.tOff + t) * 3 + 1], c = CL.tris[(s.tOff + t) * 3 + 2];
+        if (k === 'pants' && Number.isFinite(suitHemY)) {
+          const y = (P[(this.slot.pants + a) * 3 + 1] + P[(this.slot.pants + b) * 3 + 1] + P[(this.slot.pants + c) * 3 + 1]) / 3;
+          if (y > suitHemY + 0.025) continue;
+        }
+        ix[n++] = a + this.slot[k]; ix[n++] = b + this.slot[k]; ix[n++] = c + this.slot[k];
+      }
     }
     this.idxCount = n; g.setDrawRange(0, n); g.index.needsUpdate = true;
   }
