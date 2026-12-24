@@ -15,20 +15,31 @@ $('#communityCreate').addEventListener('click', async () => {
     return;
   }
 
-  const view = window.mh?.view;
-  const randomButton = $('#randomChar');
-  if (!view || !randomButton) {
-    toast('Karakter motoru henüz hazır değil.');
-    return;
-  }
-
   running = true;
   const button = $('#communityCreate');
   const progress = $('#communityProgress');
-  const format = $('#communityFormat').value;
-  const extension = format === 'gltf' ? 'gltf' : 'glb';
+  const randomButton = $('#randomChar');
   button.disabled = true;
   input.disabled = true;
+  progress.textContent = 'Karakter motoru hazırlanıyor…';
+
+  // Ana 3B sahne verileri asenkron yüklenir. Kullanıcı menüyü erken açarsa
+  // üretim düğmesi boşa basılmış gibi kalmasın; motor hazır olana kadar bekle.
+  const readyUntil = Date.now() + 30000;
+  while ((!window.mh?.view || typeof randomButton?.onclick !== 'function') && Date.now() < readyUntil) {
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  const view = window.mh?.view;
+  if (!view || typeof randomButton?.onclick !== 'function') {
+    progress.textContent = 'Karakter motoru başlatılamadı. Sayfayı yenileyip tekrar dene.';
+    toast('Karakter motoru hazır değil. Sayfayı yenileyip tekrar dene.');
+    button.disabled = false;
+    input.disabled = false;
+    running = false;
+    return;
+  }
+  const format = $('#communityFormat').value;
+  const extension = format === 'gltf' ? 'gltf' : 'glb';
   let completed = 0;
   let current = 0;
 
