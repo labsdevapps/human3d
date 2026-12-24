@@ -268,8 +268,8 @@ span.thumb{display:grid;place-items:center;font-size:24px}
     <div class="mpane" data-m="community" id="communityPane" hidden>
       <h4>Toplu karakter üretimi</h4>
       <div class="hint">İstediğin karakter sayısını gir. Her biri farklı olacak ve Kaydedilenler'e ayrı ayrı eklenecek. Dışa aktarma biçimini kendin seç. Her karakter yalnızca seçtiğin biçimde kaydedilir.</div>
-      <label for="communityCount">Karakter sayısı <span>En az 2 · Üst sınır yok</span></label>
-      <input id="communityCount" type="number" min="2" step="1" value="15" inputmode="numeric" style="width:100%;margin:6px 0 10px;padding:12px;border:1px solid #3a424d;border-radius:10px;background:#1c2128;color:var(--fg);font-size:17px">
+      <label for="communityCount">Karakter sayısı <span>2–100 karakter</span></label>
+      <input id="communityCount" type="number" min="2" max="100" step="1" value="15" inputmode="numeric" style="width:100%;margin:6px 0 10px;padding:12px;border:1px solid #3a424d;border-radius:10px;background:#1c2128;color:var(--fg);font-size:17px">
       <label for="communityFormat">Dışa aktarma biçimi</label>
       <select id="communityFormat" style="width:100%;margin:6px 0 10px;padding:12px;border:1px solid #3a424d;border-radius:10px;background:#1c2128;color:var(--fg);font-size:16px"><option value="glb">GLB (.glb)</option><option value="gltf">glTF (.gltf)</option></select>
       <button type="button" id="communityCreate" style="width:100%;padding:12px;border:0;border-radius:10px;background:var(--acc);color:white;font-size:15px">Karakterleri oluştur</button>
