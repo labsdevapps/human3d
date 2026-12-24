@@ -189,7 +189,17 @@ function fillCloth(force = false) {
       ).join('') + '</optgroup>'
     ).join('');
     sel.innerHTML = (mustWear ? '' : '<option value="">Yok</option>') + options;
-    const pick = list.some(v => v.name === prev) ? prev : (!init && prev === '' && !mustWear) ? '' : (kind !== 'hat' && kind !== 'pants' && list[0] ? list[0].name : '');
+    const preferred = kind === 'suit'
+      ? (side === 'male'
+        ? list.find(v => v.gender === 'male' && !isFullBodyCloth(v.name))
+        : list.find(v => v.gender === 'female' && isFullBodyCloth(v.name)) || list.find(v => v.gender === 'female' && !isFullBodyCloth(v.name)))
+      : kind === 'pants'
+        ? list.find(v => v.gender === side && !isFullBodyCloth(v.name)) || list.find(v => v.gender === 'unisex' && !isFullBodyCloth(v.name))
+        : kind === 'shoes'
+          ? list.find(v => v.gender === side) || list.find(v => v.gender === 'unisex')
+          : null;
+    const fallback = preferred || (kind === 'suit' ? list.find(v => !isFullBodyCloth(v.name)) || list[0] : kind === 'pants' || kind === 'shoes' ? list[0] : null);
+    const pick = list.some(v => v.name === prev) ? prev : (!init && prev === '' && !mustWear) ? '' : (fallback ? fallback.name : '');
     sel.value = pick; view.setCloth(kind, pick || null);
   }
 }
@@ -473,7 +483,14 @@ function faceVary(f) {
   }
   return out;
 }
-const firstCloth = kind => (data.clothes.variants.find(v => v.kind === kind) || {}).name || 'none';
+const firstCloth = (kind, gender) => {
+      const list = data.clothes.variants.filter(v => v.kind === kind &&
+        (v.gender === gender || v.gender === 'unisex') &&
+        !CLOTH_QUALITY_BLOCKLIST.has(v.name) && !RANDOM_CLOTH_EXCLUDE.test(v.name) &&
+        (kind !== 'suit' || !UNIFORM.test(v.name)));
+      const preferred = list.find(v => v.gender === gender) || list[0];
+      return preferred ? preferred.name : 'none';
+    };
     const num = (v, lo, hi) => { const n = typeof v === 'string' ? parseFloat(v) : v; return typeof n === 'number' && isFinite(n) ? Math.min(hi, Math.max(lo, n)) : null; };
     const pick = (v, list) => { const s = typeof v === 'string' ? v.trim().toLowerCase() : ''; return list.includes(s) ? s : null; };
     const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
@@ -616,9 +633,15 @@ const firstCloth = kind => (data.clothes.variants.find(v => v.kind === kind) || 
         const base = randomPick(pool);
         const genderValue = base.gender;
         const gender = genderValue >= 50 ? 'male' : 'female';
-        const clothing = kind => {
-          const list = data.clothes.variants.filter(v => v.kind === kind && !UNIFORM.test(v.name) && !RANDOM_CLOTH_EXCLUDE.test(v.name) && (v.gender === gender || v.gender === 'unisex'));
-          return list.length ? randomPick(list).name : 'none';
+        const clothing = (kind, allowFullBody = true) => {
+          const list = data.clothes.variants.filter(v => v.kind === kind &&
+            !UNIFORM.test(v.name) && !RANDOM_CLOTH_EXCLUDE.test(v.name) &&
+            !CLOTH_QUALITY_BLOCKLIST.has(v.name) &&
+            (v.gender === gender || v.gender === 'unisex') &&
+            (kind !== 'suit' || allowFullBody || !isFullBodyCloth(v.name)));
+          if (!list.length) return 'none';
+          const specific = list.filter(v => v.gender === gender);
+          return randomPick(specific.length ? specific : list).name;
         };
         const hairs = data.hair.variants.filter(v => v.kind === 'hair');
         const brows = data.hair.variants.filter(v => v.kind === 'brow');
@@ -643,9 +666,14 @@ const firstCloth = kind => (data.clothes.variants.find(v => v.kind === kind) || 
           hair_color: hairColor, brow_color: hairColor === 'red' ? 'brown' : hairColor,
           face: faceVary(face), suit: clothing('suit'), suit_color: oc.suit,
           shoes: clothing('shoes'), shoes_color: oc.shoes,
-          pants: (() => { const selected = clothing('pants'); return selected !== 'none' ? selected : firstCloth('pants'); })(), pants_color: oc.pants,
+          pants: 'none', pants_color: oc.pants,
           hat, hat_color: randomColor(['black', 'gray', 'red', 'blue', 'brown'])
         };
+        if (isFullBodyCloth(o.suit)) o.pants = 'none';
+        else {
+          const bottom = clothing('pants');
+          o.pants = bottom !== 'none' ? bottom : firstCloth('pants', gender);
+        }
         applyWish(o, window.__wish && window.__wish.ov, data);
         await applyChar(minorSafe(o), { silent: true });
         // Kaş ve kirpik varyasyonlarını da mevcut seçim alanlarına uygula.
