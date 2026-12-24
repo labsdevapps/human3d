@@ -401,7 +401,7 @@ function bindRange(id, fn) { $(id).addEventListener('input', e => { fn(+e.target
         const no = nextExportNo();
         const age = Math.round(body.years());
         const sex = body.p.gender < 0.5 ? 'kadin' : 'erkek';
-        const name = `karakter_${String(no).padStart(4, '0')}_${sex}_${age}yas.${fmt}`;
+        const name = `${sex}_${String(no).padStart(4, '0')}_${age}yas.${fmt}`;
         const out = await buildGLB(view, ids, fmt === 'glb');
         const msg = await (fmt === 'glb' ? saveGLB(out, name) : saveGLTF(out, name));
         toast(msg + (ids.length ? ` (${ids.length} hareket)` : ' (hareketsiz)'));

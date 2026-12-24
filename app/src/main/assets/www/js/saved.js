@@ -135,7 +135,7 @@ export function saveGeneratedCharacter() {
   const no = Math.max(0, ...list.map(x => Number(x.no) || 0)) + 1;
   const sex = Number(state.range.gender) < 50 ? 'kadin' : 'erkek';
   const age = Math.round(Number(state.range.age));
-  const fileBase = `karakter_${String(no).padStart(4, '0')}_${sex}_${age}yas`;
+  const fileBase = `${sex}_${String(no).padStart(4, '0')}_${age}yas`;
   const id = String(Date.now()) + '-' + no;
   const date = new Date().toLocaleDateString('tr-TR');
   list.unshift({
