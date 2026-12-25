@@ -4,6 +4,7 @@ import { frames, saveGeneratedCharacter, toast } from './saved.js';
 import { resolveCommunityTheme } from './community-themes.js';
 
 const $ = selector => document.querySelector(selector);
+const t = value => window.MH_I18N?.translate(value) || value;
 let running = false;
 let pendingCommunityKey = '';
 let pendingCommunityAds = 0;
@@ -16,8 +17,8 @@ function syncThemeFields() {
   const custom = themeSelect.value === 'custom';
   customName.hidden = !custom;
   if (themeHint) themeHint.textContent = custom
-    ? 'Özel adını yaz. Tanınan bir konseptse uygun kıyafet havuzu kullanılır; diğer adlar karışık topluluk olarak oluşturulur.'
-    : themeSelect.selectedOptions[0]?.textContent + ' konsepti seçili.';
+    ? t('Özel adını yaz. Tanınan bir konseptse uygun kıyafet havuzu kullanılır; diğer adlar karışık topluluk olarak oluşturulur.')
+    : t(themeSelect.selectedOptions[0]?.textContent || '') + ' ' + t('konsepti seçili.');
 }
 themeSelect.addEventListener('change', syncThemeFields);
 syncThemeFields();
@@ -27,14 +28,14 @@ $('#communityCreate').addEventListener('click', async () => {
   const input = $('#communityCount');
   const count = Number(input.value);
   if (!Number.isSafeInteger(count) || count < 1 || count > 100) {
-    toast('1 ile 100 arasında karakter sayısı girmelisin.');
+    toast(t('1 ile 100 arasında karakter sayısı girmelisin.'));
     input.focus();
     return;
   }
 
   const theme = resolveCommunityTheme(themeSelect.value, customName.value);
   if (themeSelect.value === 'custom' && !theme.name) {
-    toast('Özel topluluk için bir ad yazmalısın.');
+    toast(t('Özel topluluk için bir ad yazmalısın.'));
     customName.focus();
     return;
   }
@@ -48,7 +49,7 @@ $('#communityCreate').addEventListener('click', async () => {
   const button = $('#communityCreate');
   const progress = $('#communityProgress');
   if (!window.AndroidBridge?.requestCommunityRewardedAd) {
-    toast('Ödüllü reklam sistemi kullanılamıyor. Topluluk oluşturulmadı.');
+    toast(t('Ödüllü reklam sistemi kullanılamıyor. Topluluk oluşturulmadı.'));
     return;
   }
   running = true;
@@ -58,7 +59,7 @@ $('#communityCreate').addEventListener('click', async () => {
   customName.disabled = true;
   try {
     for (let ad = pendingCommunityAds + 1; ad <= requiredAds; ad++) {
-      progress.textContent = `Ödüllü reklam ${ad} / ${requiredAds} tamamlanmalı. Reklam tamamlanmadan karakterler oluşturulmaz.`;
+      progress.textContent = t(`Ödüllü reklam ${ad} / ${requiredAds} tamamlanmalı. Reklam tamamlanmadan karakterler oluşturulmaz.`);
       const rewarded = await new Promise(resolve => {
         let settled = false;
         window.onCommunityRewardResult = (earned, message) => {
@@ -72,11 +73,11 @@ $('#communityCreate').addEventListener('click', async () => {
           if (settled) return;
           settled = true;
           window.onCommunityRewardResult = null;
-          resolve({ earned: false, message: 'Reklam yanıtı alınamadı. Tekrar deneyebilirsin.' });
+          resolve({ earned: false, message: t('Reklam yanıtı alınamadı. Tekrar deneyebilirsin.') });
         }, 180000);
       });
       if (!rewarded.earned) {
-        progress.textContent = rewarded.message || 'Reklam tamamlanmadı. Karakter üretimi başlatılmadı.';
+        progress.textContent = rewarded.message || t('Reklam tamamlanmadı. Karakter üretimi başlatılmadı.');
         toast(progress.textContent);
         return;
       }
@@ -98,7 +99,7 @@ $('#communityCreate').addEventListener('click', async () => {
   input.disabled = true;
   themeSelect.disabled = true;
   customName.disabled = true;
-  progress.textContent = 'Karakter motoru hazırlanıyor…';
+  progress.textContent = t('Karakter motoru hazırlanıyor…');
 
   const readyUntil = Date.now() + 30000;
   while ((!window.mh?.view || typeof randomButton?.onclick !== 'function') && Date.now() < readyUntil) {
@@ -106,8 +107,8 @@ $('#communityCreate').addEventListener('click', async () => {
   }
   const view = window.mh?.view;
   if (!view || typeof randomButton?.onclick !== 'function') {
-    progress.textContent = 'Karakter motoru başlatılamadı. Sayfayı yenileyip tekrar dene.';
-    toast('Karakter motoru hazır değil. Sayfayı yenileyip tekrar dene.');
+    progress.textContent = t('Karakter motoru başlatılamadı. Sayfayı yenileyip tekrar dene.');
+    toast(t('Karakter motoru hazır değil. Sayfayı yenileyip tekrar dene.'));
     button.disabled = false;
     input.disabled = false;
     themeSelect.disabled = false;
@@ -128,7 +129,7 @@ $('#communityCreate').addEventListener('click', async () => {
   try {
     for (let i = 1; i <= count; i++) {
       current = i;
-      progress.textContent = `${i} / ${count}: ${theme.name} topluluğu için karakter oluşturuluyor…`;
+      progress.textContent = t(`${i} / ${count}: ${t(theme.name)} topluluğu için karakter oluşturuluyor…`);
       await randomButton.onclick();
       await frames();
 
@@ -147,7 +148,7 @@ $('#communityCreate').addEventListener('click', async () => {
         .filter(clip => !(minor && clip.adult))
         .map(clip => clip.id);
 
-      progress.textContent = `${i} / ${count}: ${record.fileBase}.${extension} hazırlanıyor…`;
+      progress.textContent = t(`${i} / ${count}: ${record.fileBase}.${extension} hazırlanıyor…`);
       if (extension === 'glb') {
         const glb = await buildGLB(view, animationIds, true);
         await saveGLB(glb, record.fileBase + '.glb');
@@ -157,7 +158,7 @@ $('#communityCreate').addEventListener('click', async () => {
       }
 
       completed++;
-      progress.textContent = `${completed} / ${count} karakter kaydedildi.`;
+      progress.textContent = t(`${completed} / ${count} karakter kaydedildi.`);
       await new Promise(resolve => setTimeout(resolve, 30));
     }
 
@@ -171,14 +172,14 @@ $('#communityCreate').addEventListener('click', async () => {
     const matchNote = matchedSlots.length
       ? ' Temaya uygun 3B model kullanılan parçalar: ' + matchedSlots.join(', ') + '.'
       : ' Bu tema için özel 3B kıyafet eşleşmesi bulunamadı; genel rastgele gardırop kullanıldı.';
-    toast(`${completed} karakter ${theme.name} topluluğu olarak kaydedildi.`);
-    progress.textContent = `Tamamlandı: ${completed} / ${count}. Her karakter ayrı ${extension.toUpperCase()} dosyası olarak kaydedildi.${matchNote}${fallbackNote}`;
+    toast(t(`${completed} karakter ${t(theme.name)} topluluğu olarak kaydedildi.`));
+    progress.textContent = t(`Tamamlandı: ${completed} / ${count}. Her karakter ayrı ${extension.toUpperCase()} dosyası olarak kaydedildi.${matchNote}${fallbackNote}`);
     pendingCommunityKey = '';
     pendingCommunityAds = 0;
   } catch (error) {
     const message = error?.message || String(error);
-    progress.textContent = `İşlem ${current}. karakterde durdu. Tamamlanan: ${completed}. Hata: ${message}`;
-    toast('Toplu üretim durdu: ' + message);
+    progress.textContent = t(`İşlem ${current}. karakterde durdu. Tamamlanan: ${completed}. Hata: ${message}`);
+    toast(t('Toplu üretim durdu: ') + message);
   } finally {
     window.__communityTheme = null;
     window.__communityThemeResult = null;
