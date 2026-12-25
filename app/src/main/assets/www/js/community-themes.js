@@ -3,16 +3,21 @@ export const COMMUNITY_THEMES = Object.freeze({
   beach: {
     id: 'beach', name: 'Plaj', slug: 'plaj',
     description: 'Plaj konseptine uygun kıyafet ve aksesuarlar mevcut 3B gardıroptan seçilir.',
-    keywords: {
-      suit: ['swim', 'swimsuit', 'bikini', 'underwear', 'beach'],
-      pants: ['swim', 'short', 'beach', 'summer'],
-      shoes: ['sandal', 'flip', 'beach'],
-      hat: ['sun', 'beach', 'hat']
+    // Plajda yalnızca deniz/plaj kıyafetleri. Eşleşmeyen parça "none" kalır;
+    // günlük pantolon, elbise, mont veya ayakkabıyla doldurulmaz.
+    allowedModels: {
+      female: {
+        suit: ['elvs_all_tied_up_bikini', 'elvs_bandeau_swimwear_top_1', 'elvs_vintage_swimwear1_50s_strapless', 'mindfront_f_one-piece_swimsuit_01', 'punkduck_one_piece_bikini01', 'elvs_ladies_tank1', 'elvs_lara_tank1', 'punkduck_spaghetti_strap_tank_top', 'punkduck_tube_top', 'punkduck_sleeveless_crop_top', 'mindfront_tank_top_01'],
+        pants: ['elvs_retro_girly_shorts1', 'punkduck_female_short_jeans']
+      },
+      male: {
+        suit: [],
+        pants: ['elvs_male_swim_shorts1', 'mindfront_male_swimming_trunks_01', 'mindfront_male_swimming_trunks_02', 'mindfront_male_swimming_trunks_03', 'elvs_male_trouser_short_1', 'elvs_male_trouser_short_2']
+      }
     },
     colors: {
       suit: ['original', 'white', 'blue', 'pink', 'yellow', 'green'],
-      pants: ['original', 'blue', 'white', 'black'],
-      shoes: ['original', 'white', 'brown', 'blue']
+      pants: ['original', 'blue', 'white', 'black']
     }
   },
   city: {

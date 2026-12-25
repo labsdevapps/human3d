@@ -111,7 +111,9 @@ $('#communityCreate').addEventListener('click', async () => {
     const fallbackSlots = Object.keys(fallbackCounts);
     const matchedSlots = Object.keys(matchedCounts);
     const fallbackNote = fallbackSlots.length
-      ? ' Bazı kıyafet türlerinde bu temaya özel model bulunamadığı için genel gardıroptan seçim yapıldı: ' + fallbackSlots.join(', ') + '.'
+      ? (theme.id === 'beach'
+        ? ' Uygun plaj modeli bulunmayan parçalar giydirilmedi: ' + fallbackSlots.join(', ') + '.'
+        : ' Bazı kıyafet türlerinde bu temaya özel model bulunamadığı için genel gardıroptan seçim yapıldı: ' + fallbackSlots.join(', ') + '.')
       : '';
     const matchNote = matchedSlots.length
       ? ' Temaya uygun 3B model kullanılan parçalar: ' + matchedSlots.join(', ') + '.'

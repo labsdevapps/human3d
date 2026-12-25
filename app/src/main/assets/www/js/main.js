@@ -698,6 +698,19 @@ const firstCloth = (kind, gender) => {
           const themeGender = Number(o.gender) >= 50 ? 'male' : 'female';
           // Topluluk karakterinin son cinsiyetine göre doğru kıyafet havuzu kullanılır.
           const pickThemeClothing = kind => {
+            const beachAllow = activeCommunityTheme.id === 'beach' && activeCommunityTheme.allowedModels;
+            if (beachAllow) {
+              const allowed = (beachAllow[themeGender] && beachAllow[themeGender][kind]) || [];
+              const exact = data.clothes.variants.filter(v => v.kind === kind &&
+                allowed.includes(v.name) &&
+                (v.gender === themeGender || v.gender === 'unisex'));
+              if (exact.length) {
+                if (!themeMatchedSlots.includes(kind)) themeMatchedSlots.push(kind);
+                return randomPick(exact).name;
+              }
+              if (allowed.length && !themeFallbackSlots.includes(kind)) themeFallbackSlots.push(kind);
+              return 'none';
+            }
             const candidates = data.clothes.variants.filter(v => v.kind === kind &&
               !UNIFORM.test(v.name) && !RANDOM_CLOTH_EXCLUDE.test(v.name) &&
               !CLOTH_QUALITY_BLOCKLIST.has(v.name) &&
@@ -713,11 +726,20 @@ const firstCloth = (kind, gender) => {
             const exact = candidates.filter(v => v.gender === themeGender);
             return randomPick(exact.length ? exact : candidates)?.name || 'none';
           };
-          o.suit = pickThemeClothing('suit');
-          o.shoes = pickThemeClothing('shoes');
-          o.hat = pickThemeClothing('hat');
-          if (isFullBodyCloth(o.suit)) o.pants = 'none';
-          else o.pants = pickThemeClothing('pants');
+          if (activeCommunityTheme.id === 'beach') {
+            // Plaj: ayakkabı/şapka yok. Kadınlarda mayo/bikini/askılı + kısa alt;
+            // erkeklerde yalnızca deniz şortu/kısa şort, üst giyim yok.
+            o.suit = pickThemeClothing('suit');
+            o.pants = pickThemeClothing('pants');
+            o.shoes = 'none';
+            o.hat = 'none';
+          } else {
+            o.suit = pickThemeClothing('suit');
+            o.shoes = pickThemeClothing('shoes');
+            o.hat = pickThemeClothing('hat');
+            if (isFullBodyCloth(o.suit)) o.pants = 'none';
+            else o.pants = pickThemeClothing('pants');
+          }
         }
         // Metinle verilen isteklerden sonra da cinsiyet/tek parça kurallarını koru.
         const finalGender = Number(o.gender) >= 50 ? 'male' : 'female';
@@ -726,9 +748,22 @@ const firstCloth = (kind, gender) => {
           (v.gender === finalGender || v.gender === 'unisex') &&
           !CLOTH_QUALITY_BLOCKLIST.has(v.name));
         for (const kind of ['suit', 'pants', 'shoes', 'hat']) {
-          if (o[kind] && o[kind] !== 'none' && !validCloth(kind, o[kind])) o[kind] = firstCloth(kind, finalGender);
+          if (o[kind] && o[kind] !== 'none' && !validCloth(kind, o[kind])) {
+            o[kind] = activeCommunityTheme?.id === 'beach' ? 'none' : firstCloth(kind, finalGender);
+          }
         }
-        if (isFullBodyCloth(o.suit)) o.pants = 'none';
+        if (activeCommunityTheme?.id === 'beach') {
+          // Son doğrulama aşamasında da plaj kuralları korunur; genel gardırop fallback'i yasak.
+          o.shoes = 'none';
+          o.hat = 'none';
+          if (finalGender === 'male') o.suit = 'none';
+          if (!o.pants || o.pants === 'none') {
+            const allowed = activeCommunityTheme.allowedModels?.[finalGender]?.pants || [];
+            const valid = data.clothes.variants.filter(v => v.kind === 'pants' && allowed.includes(v.name) &&
+              (v.gender === finalGender || v.gender === 'unisex'));
+            o.pants = valid.length ? randomPick(valid).name : 'none';
+          }
+        } else if (isFullBodyCloth(o.suit)) o.pants = 'none';
         else if (!o.pants || o.pants === 'none') o.pants = firstCloth('pants', finalGender);
         await applyChar(minorSafe(o), { silent: true });
         window.__communityThemeResult = activeCommunityTheme ? {
