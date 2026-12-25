@@ -619,9 +619,10 @@ const firstCloth = (kind, gender) => {
       randomGenerationInProgress = true;
       btn.disabled = true;
       window.__communityThemeResult = null;
+      let activeCommunityTheme = null;
       try {
         const wv = (window.__wish && window.__wish.ov) || {};
-        const activeCommunityTheme = window.__communityTheme || null;
+        activeCommunityTheme = window.__communityTheme || null;
         const themeMatchedSlots = [];
         const themeFallbackSlots = [];
         let pool = RANDOM_ARCHETYPES;
