@@ -115,14 +115,19 @@ export const COMMUNITY_THEMES = Object.freeze({
   },
   tourism: {
     id: 'tourism', name: 'Turizm', slug: 'turizm',
-    description: 'Gezi, tatil ve seyahat kıyafetleri.',
+    description: 'Şehir gezisi, kültür turu, doğa yürüyüşü ve tatil seyahatleri için rahat günlük kombinler.',
+    strict: true,
     keywords: {
-      suit: ['travel', 'casual', 'shirt', 'tshirt', 'jacket', 'dress'],
-      pants: ['short', 'casual', 'jean', 'trouser'],
-      shoes: ['sneaker', 'sandal', 'shoe', 'boot'],
+      suit: ['travel', 'casual', 'shirt', 'tshirt', 'jacket', 'top', 'blouse', 'sweater'],
+      pants: ['short', 'casual', 'jean', 'trouser', 'pant'],
+      shoes: ['sneaker', 'sandal', 'shoe', 'boot', 'hiking'],
       hat: ['sun', 'cap', 'hat']
     },
-    colors: { suit: ['original', 'blue', 'white', 'green', 'yellow'], pants: ['original', 'blue', 'black', 'white'], shoes: ['original', 'white', 'brown'] }
+    colors: {
+      suit: ['original', 'blue', 'white', 'green', 'yellow', 'beige'],
+      pants: ['original', 'blue', 'black', 'white', 'gray'],
+      shoes: ['original', 'white', 'brown', 'black']
+    }
   },
   education: {
     id: 'education', name: 'Eğitim', slug: 'egitim',
