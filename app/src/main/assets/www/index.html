@@ -266,8 +266,26 @@ span.thumb{display:grid;place-items:center;font-size:24px}
     <div id="savedList"></div>
     </div>
     <div class="mpane" data-m="community" id="communityPane" hidden>
-      <h4>Toplu karakter üretimi</h4>
-      <div class="hint">İstediğin karakter sayısını gir. Her biri farklı olacak ve Kaydedilenler'e ayrı ayrı eklenecek. Dışa aktarma biçimini kendin seç. Her karakter yalnızca seçtiğin biçimde kaydedilir.</div>
+      <h4>Topluluk konsepti</h4>
+      <label for="communityTheme">Topluluk türü</label>
+      <select id="communityTheme" style="width:100%;margin:6px 0 8px;padding:12px;border:1px solid #3a424d;border-radius:10px;background:#1c2128;color:var(--fg);font-size:16px">
+        <option value="beach" selected>Plaj</option>
+        <option value="city">Şehir yaşamı</option>
+        <option value="sport">Spor</option>
+        <option value="business">İş dünyası</option>
+        <option value="events">Düğün ve davet</option>
+        <option value="village">Köy yaşamı</option>
+        <option value="winter">Kış yaşamı</option>
+        <option value="tourism">Turizm</option>
+        <option value="education">Eğitim</option>
+        <option value="fantasy">Fantastik</option>
+        <option value="mixed">Karışık topluluk</option>
+        <option value="custom">Özel topluluk</option>
+      </select>
+      <input id="communityCustomName" type="text" maxlength="32" placeholder="Özel topluluk adı (örn. Sahil kasabası)" hidden style="width:100%;margin:0 0 8px;padding:12px;border:1px solid #3a424d;border-radius:10px;background:#1c2128;color:var(--fg);font-size:16px">
+      <div id="communityThemeHint" class="hint">Plaj konseptine uygun kıyafet ve aksesuarlar mevcut 3B gardıroptan seçilir. Her karakter farklı oluşturulur.</div>
+      <h4>Karakter sayısı ve dosya biçimi</h4>
+      <div class="hint">Her karakter ayrı oluşturulur, Kaydedilenler'e eklenir ve telefona ayrı dosya olarak kaydedilir.</div>
       <label for="communityCount">Karakter sayısı <span>2–100 karakter</span></label>
       <input id="communityCount" type="number" min="2" max="100" step="1" value="15" inputmode="numeric" style="width:100%;margin:6px 0 10px;padding:12px;border:1px solid #3a424d;border-radius:10px;background:#1c2128;color:var(--fg);font-size:17px">
       <label for="communityFormat">Dışa aktarma biçimi</label>

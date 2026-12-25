@@ -620,6 +620,9 @@ const firstCloth = (kind, gender) => {
       btn.disabled = true;
       try {
         const wv = (window.__wish && window.__wish.ov) || {};
+        const activeCommunityTheme = window.__communityTheme || null;
+        const themeMatchedSlots = [];
+        const themeFallbackSlots = [];
         let pool = RANDOM_ARCHETYPES;
         if (wv.gender !== undefined) pool = pool.filter(a => a.gender === wv.gender);
         if (wv.age !== undefined) pool = pool.slice().sort((a, b) => Math.abs((a.ageMin + a.ageMax) / 2 - wv.age) - Math.abs((b.ageMin + b.ageMax) / 2 - wv.age)).slice(0, 4);
@@ -633,6 +636,19 @@ const firstCloth = (kind, gender) => {
             (v.gender === gender || v.gender === 'unisex') &&
             (kind !== 'suit' || allowFullBody || !isFullBodyCloth(v.name)));
           if (!list.length) return 'none';
+          const keywords = activeCommunityTheme && activeCommunityTheme.keywords && activeCommunityTheme.keywords[kind];
+          if (keywords && keywords.length) {
+            const themed = list.filter(v => {
+              const name = String(v.name || '').toLowerCase();
+              return keywords.some(word => name.includes(String(word).toLowerCase()));
+            });
+            if (themed.length) {
+              if (!themeMatchedSlots.includes(kind)) themeMatchedSlots.push(kind);
+              const specificThemed = themed.filter(v => v.gender === gender);
+              return randomPick(specificThemed.length ? specificThemed : themed).name;
+            }
+            if (!themeFallbackSlots.includes(kind)) themeFallbackSlots.push(kind);
+          }
           const specific = list.filter(v => v.gender === gender);
           return randomPick(specific.length ? specific : list).name;
         };
@@ -648,8 +664,13 @@ const firstCloth = (kind, gender) => {
         for (const [key, spread] of Object.entries({ eyesize: 8, eyeopen: 8, eyedist: 7, eyetilt: 8, brow: 8, nosesize: 9, nosewidth: 8, nosetip: 8, mouthw: 8, lips: 8, chinw: 8, chinfwd: 8, cheek: 8, ear: 6, forehead: 7, headw: 7 })) {
           if (face[key] === undefined || Math.random() < 0.42) face[key] = randomInt(-spread, spread);
         }
-        const hat = 'none';
-        const oc = randomOutfitColors();
+        const hat = clothing('hat');
+        const themeColors = activeCommunityTheme && activeCommunityTheme.colors;
+        const oc = themeColors ? {
+          suit: randomColor(themeColors.suit || SUIT_PAL),
+          pants: randomColor(themeColors.pants || PANTS_PAL),
+          shoes: randomColor(themeColors.shoes || SHOES_PAL)
+        } : randomOutfitColors();
         const o = {
           age: randomInt(base.ageMin, base.ageMax), gender: genderValue,
           weight: vary(base.weight, 10, 30, 68), muscle: vary(base.muscle, 13, 20, 88),
@@ -668,6 +689,36 @@ const firstCloth = (kind, gender) => {
           o.pants = bottom !== 'none' ? bottom : firstCloth('pants', gender);
         }
         applyWish(o, window.__wish && window.__wish.ov, data);
+        // Topluluk teması, metin isteğinden sonra da kıyafetleri kendi uyumlu havuzundan seçer.
+        if (activeCommunityTheme && activeCommunityTheme.id !== 'mixed') {
+          themeMatchedSlots.length = 0;
+          themeFallbackSlots.length = 0;
+          const themeGender = Number(o.gender) >= 50 ? 'male' : 'female';
+          const previousGender = gender;
+          // Topluluk karakterinin son cinsiyetine göre doğru kıyafet havuzu kullanılır.
+          const pickThemeClothing = kind => {
+            const candidates = data.clothes.variants.filter(v => v.kind === kind &&
+              !UNIFORM.test(v.name) && !RANDOM_CLOTH_EXCLUDE.test(v.name) &&
+              !CLOTH_QUALITY_BLOCKLIST.has(v.name) &&
+              (v.gender === themeGender || v.gender === 'unisex'));
+            const words = activeCommunityTheme.keywords && activeCommunityTheme.keywords[kind];
+            const themed = words && words.length ? candidates.filter(v => words.some(word => String(v.name || '').toLowerCase().includes(String(word).toLowerCase()))) : [];
+            if (themed.length) {
+              if (!themeMatchedSlots.includes(kind)) themeMatchedSlots.push(kind);
+              const exact = themed.filter(v => v.gender === themeGender);
+              return randomPick(exact.length ? exact : themed).name;
+            }
+            if (words && words.length && !themeFallbackSlots.includes(kind)) themeFallbackSlots.push(kind);
+            const exact = candidates.filter(v => v.gender === themeGender);
+            return randomPick(exact.length ? exact : candidates)?.name || 'none';
+          };
+          o.suit = pickThemeClothing('suit');
+          o.shoes = pickThemeClothing('shoes');
+          o.hat = pickThemeClothing('hat');
+          if (isFullBodyCloth(o.suit)) o.pants = 'none';
+          else o.pants = pickThemeClothing('pants');
+          void previousGender;
+        }
         // Metinle verilen isteklerden sonra da cinsiyet/tek parça kurallarını koru.
         const finalGender = Number(o.gender) >= 50 ? 'male' : 'female';
         const validCloth = (kind, name) => data.clothes.variants.some(v =>
@@ -680,6 +731,10 @@ const firstCloth = (kind, gender) => {
         if (isFullBodyCloth(o.suit)) o.pants = 'none';
         else if (!o.pants || o.pants === 'none') o.pants = firstCloth('pants', finalGender);
         await applyChar(minorSafe(o), { silent: true });
+        window.__communityThemeResult = activeCommunityTheme ? {
+          matchedSlots: [...themeMatchedSlots],
+          fallbackSlots: [...themeFallbackSlots]
+        } : null;
         // Kaş ve kirpik varyasyonlarını da mevcut seçim alanlarına uygula.
         if (brows.length) { const b = randomPick(brows).name; $('#browSel').value = b; view.setHair('brow', b); }
         if (lashes.length) { const l = randomPick(lashes).name; $('#lashSel').value = l; view.setHair('lash', l); }

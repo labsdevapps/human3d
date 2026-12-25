@@ -1,9 +1,24 @@
 import { CLIPS } from './anim.js';
 import { buildGLB, saveGLB, saveGLTF } from './export.js';
 import { frames, saveGeneratedCharacter, toast } from './saved.js';
+import { resolveCommunityTheme } from './community-themes.js';
 
 const $ = selector => document.querySelector(selector);
 let running = false;
+
+const themeSelect = $('#communityTheme');
+const customName = $('#communityCustomName');
+const themeHint = $('#communityThemeHint');
+
+function syncThemeFields() {
+  const custom = themeSelect.value === 'custom';
+  customName.hidden = !custom;
+  if (themeHint) themeHint.textContent = custom
+    ? 'Özel adını yaz. Tanınan bir konseptse uygun kıyafet havuzu kullanılır; diğer adlar karışık topluluk olarak oluşturulur.'
+    : themeSelect.selectedOptions[0]?.textContent + ' konsepti seçili.';
+}
+themeSelect.addEventListener('change', syncThemeFields);
+syncThemeFields();
 
 $('#communityCreate').addEventListener('click', async () => {
   if (running) return;
@@ -15,16 +30,23 @@ $('#communityCreate').addEventListener('click', async () => {
     return;
   }
 
+  const theme = resolveCommunityTheme(themeSelect.value, customName.value);
+  if (themeSelect.value === 'custom' && !theme.name) {
+    toast('Özel topluluk için bir ad yazmalısın.');
+    customName.focus();
+    return;
+  }
+
   running = true;
   const button = $('#communityCreate');
   const progress = $('#communityProgress');
   const randomButton = $('#randomChar');
   button.disabled = true;
   input.disabled = true;
+  themeSelect.disabled = true;
+  customName.disabled = true;
   progress.textContent = 'Karakter motoru hazırlanıyor…';
 
-  // Ana 3B sahne verileri asenkron yüklenir. Kullanıcı menüyü erken açarsa
-  // üretim düğmesi boşa basılmış gibi kalmasın; motor hazır olana kadar bekle.
   const readyUntil = Date.now() + 30000;
   while ((!window.mh?.view || typeof randomButton?.onclick !== 'function') && Date.now() < readyUntil) {
     await new Promise(resolve => setTimeout(resolve, 100));
@@ -35,23 +57,37 @@ $('#communityCreate').addEventListener('click', async () => {
     toast('Karakter motoru hazır değil. Sayfayı yenileyip tekrar dene.');
     button.disabled = false;
     input.disabled = false;
+    themeSelect.disabled = false;
+    customName.disabled = false;
     running = false;
     return;
   }
+
   const format = $('#communityFormat').value;
   const extension = format === 'gltf' ? 'gltf' : 'glb';
   let completed = 0;
   let current = 0;
+  const fallbackCounts = Object.create(null);
+  const matchedCounts = Object.create(null);
+  window.__communityTheme = theme;
+  window.__communityThemeResult = null;
 
   try {
     for (let i = 1; i <= count; i++) {
       current = i;
-      progress.textContent = `${i} / ${count}: Rastgele karakter oluşturuluyor…`;
-      // Var olan rastgele üreticiyi kullanır; her turda yeni bir karakter üretir.
+      progress.textContent = `${i} / ${count}: ${theme.name} topluluğu için karakter oluşturuluyor…`;
       await randomButton.onclick();
       await frames();
 
-      const record = saveGeneratedCharacter();
+      const themeResult = window.__communityThemeResult || { matchedSlots: [], fallbackSlots: [] };
+      for (const slot of themeResult.matchedSlots || []) matchedCounts[slot] = (matchedCounts[slot] || 0) + 1;
+      for (const slot of themeResult.fallbackSlots || []) fallbackCounts[slot] = (fallbackCounts[slot] || 0) + 1;
+
+      const record = saveGeneratedCharacter({
+        prefix: theme.slug,
+        label: theme.name,
+        themeId: theme.baseId || theme.id
+      });
       const minor = record.age < 18;
       const animationIds = CLIPS
         .filter(clip => !(minor && clip.adult))
@@ -68,18 +104,30 @@ $('#communityCreate').addEventListener('click', async () => {
 
       completed++;
       progress.textContent = `${completed} / ${count} karakter kaydedildi.`;
-      // Büyük sayılarda arayüzün çizim yapmasına fırsat ver.
       await new Promise(resolve => setTimeout(resolve, 30));
     }
-    toast(`${completed} karakter Kaydedilenler'e ve telefona ${extension.toUpperCase()} olarak kaydedildi.`);
-    progress.textContent = `Tamamlandı: ${completed} / ${count}. Her karakter için yalnızca ${extension.toUpperCase()} dosyası oluşturuldu.`;
+
+    const fallbackSlots = Object.keys(fallbackCounts);
+    const matchedSlots = Object.keys(matchedCounts);
+    const fallbackNote = fallbackSlots.length
+      ? ' Bazı kıyafet türlerinde bu temaya özel model bulunamadığı için genel gardıroptan seçim yapıldı: ' + fallbackSlots.join(', ') + '.'
+      : '';
+    const matchNote = matchedSlots.length
+      ? ' Temaya uygun 3B model kullanılan parçalar: ' + matchedSlots.join(', ') + '.'
+      : ' Bu tema için özel 3B kıyafet eşleşmesi bulunamadı; genel rastgele gardırop kullanıldı.';
+    toast(`${completed} karakter ${theme.name} topluluğu olarak kaydedildi.`);
+    progress.textContent = `Tamamlandı: ${completed} / ${count}. Her karakter ayrı ${extension.toUpperCase()} dosyası olarak kaydedildi.${matchNote}${fallbackNote}`;
   } catch (error) {
     const message = error?.message || String(error);
     progress.textContent = `İşlem ${current}. karakterde durdu. Tamamlanan: ${completed}. Hata: ${message}`;
     toast('Toplu üretim durdu: ' + message);
   } finally {
+    window.__communityTheme = null;
+    window.__communityThemeResult = null;
     running = false;
     button.disabled = false;
     input.disabled = false;
+    themeSelect.disabled = false;
+    customName.disabled = false;
   }
 });

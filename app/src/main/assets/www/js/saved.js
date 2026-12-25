@@ -129,18 +129,21 @@ export function nextExportNo() {
   return n;
 }
 
-export function saveGeneratedCharacter() {
+export function saveGeneratedCharacter(options = {}) {
   if (!ready()) throw new Error('Karakter motoru henüz hazır değil');
   const list = load(), state = capture();
   const no = Math.max(0, ...list.map(x => Number(x.no) || 0)) + 1;
   const sex = Number(state.range.gender) < 50 ? 'kadin' : 'erkek';
   const age = Math.round(Number(state.range.age));
-  const fileBase = `${sex}_${String(no).padStart(4, '0')}_${age}yas`;
+  const prefix = options.prefix ? String(options.prefix).replace(/[^a-z0-9_]+/gi, '_').replace(/^_+|_+$/g, '') + '_' : '';
+  const fileBase = `${prefix}${sex}_${String(no).padStart(4, '0')}_${age}yas`;
   const id = String(Date.now()) + '-' + no;
   const date = new Date().toLocaleDateString('tr-TR');
+  const communityLabel = options.label ? String(options.label).trim() : '';
   list.unshift({
-    id, no, fileBase, name: `Karakter ${String(no).padStart(4, '0')}`,
-    info: `${sex === 'kadin' ? 'Kadın' : 'Erkek'} · ${age} yaş · ${date}`,
+    id, no, fileBase, name: `${communityLabel ? communityLabel + ' · ' : ''}Karakter ${String(no).padStart(4, '0')}`,
+    info: `${communityLabel ? communityLabel + ' topluluğu · ' : ''}${sex === 'kadin' ? 'Kadın' : 'Erkek'} · ${age} yaş · ${date}`,
+    communityTheme: options.themeId || '',
     state, thumb: snapshot(), safe: true
   });
   if (!store(list)) throw new Error('Karakter Kaydedilenler listesine yazılamadı');

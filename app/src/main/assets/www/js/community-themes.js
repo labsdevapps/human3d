@@ -1,0 +1,149 @@
+// Human3D topluluk temaları. Kıyafet anahtarları mevcut 3B gardırop varyant adlarında aranır.
+export const COMMUNITY_THEMES = Object.freeze({
+  beach: {
+    id: 'beach', name: 'Plaj', slug: 'plaj',
+    description: 'Plaj konseptine uygun kıyafet ve aksesuarlar mevcut 3B gardıroptan seçilir.',
+    keywords: {
+      suit: ['swim', 'swimsuit', 'bikini', 'underwear', 'beach'],
+      pants: ['swim', 'short', 'beach', 'summer'],
+      shoes: ['sandal', 'flip', 'beach'],
+      hat: ['sun', 'beach', 'hat']
+    },
+    colors: {
+      suit: ['original', 'white', 'blue', 'pink', 'yellow', 'green'],
+      pants: ['original', 'blue', 'white', 'black'],
+      shoes: ['original', 'white', 'brown', 'blue']
+    }
+  },
+  city: {
+    id: 'city', name: 'Şehir yaşamı', slug: 'sehir',
+    description: 'Günlük şehir giyimi ve modern kombinler.',
+    keywords: {
+      suit: ['casual', 'shirt', 'tshirt', 'jacket', 'hoodie', 'top'],
+      pants: ['jean', 'casual', 'trouser', 'pant', 'skirt'],
+      shoes: ['sneaker', 'shoe', 'boot'],
+      hat: ['cap', 'hat', 'beanie']
+    },
+    colors: { suit: ['original', 'black', 'gray', 'white', 'blue', 'brown'], pants: ['original', 'black', 'blue', 'gray'], shoes: ['original', 'white', 'black', 'brown'] }
+  },
+  sport: {
+    id: 'sport', name: 'Spor', slug: 'spor',
+    description: 'Spor ve hareket giyimi.',
+    keywords: {
+      suit: ['sport', 'tracksuit', 'tennis', 'jersey', 'athletic'],
+      pants: ['sport', 'tracksuit', 'tennis', 'short', 'legging'],
+      shoes: ['sport', 'sneaker', 'trainer'],
+      hat: ['sport', 'cap']
+    },
+    colors: { suit: ['original', 'blue', 'red', 'black', 'white', 'green'], pants: ['original', 'black', 'blue', 'gray'], shoes: ['original', 'white', 'black'] }
+  },
+  business: {
+    id: 'business', name: 'İş dünyası', slug: 'is_dunyasi',
+    description: 'Ofis ve profesyonel giyim.',
+    keywords: {
+      suit: ['suit', 'formal', 'elegant', 'business', 'blazer'],
+      pants: ['formal', 'suit', 'trouser', 'slack'],
+      shoes: ['formal', 'dress', 'shoe', 'heel'],
+      hat: ['formal', 'hat']
+    },
+    colors: { suit: ['original', 'black', 'gray', 'blue', 'white'], pants: ['original', 'black', 'gray', 'blue'], shoes: ['original', 'black', 'brown'] }
+  },
+  events: {
+    id: 'events', name: 'Düğün ve davet', slug: 'dugun_davet',
+    description: 'Davet, tören ve özel gün kıyafetleri.',
+    keywords: {
+      suit: ['wedding', 'gown', 'evening', 'formal', 'elegant', 'dress'],
+      pants: ['formal', 'suit', 'trouser'],
+      shoes: ['heel', 'formal', 'dress', 'shoe'],
+      hat: ['formal', 'fascinator', 'hat']
+    },
+    colors: { suit: ['original', 'black', 'white', 'blue', 'pink', 'red'], pants: ['original', 'black', 'gray'], shoes: ['original', 'black', 'brown', 'white'] }
+  },
+  village: {
+    id: 'village', name: 'Köy yaşamı', slug: 'koy_yasami',
+    description: 'Kırsal ve günlük çalışma kıyafetleri.',
+    keywords: {
+      suit: ['farmer', 'work', 'overall', 'shirt', 'tunic', 'casual'],
+      pants: ['work', 'overall', 'jean', 'casual', 'trouser'],
+      shoes: ['boot', 'work', 'shoe'],
+      hat: ['farmer', 'straw', 'hat']
+    },
+    colors: { suit: ['original', 'brown', 'green', 'blue', 'gray'], pants: ['original', 'blue', 'brown', 'gray'], shoes: ['original', 'brown', 'black'] }
+  },
+  winter: {
+    id: 'winter', name: 'Kış yaşamı', slug: 'kis',
+    description: 'Soğuk hava için katmanlı kıyafetler.',
+    keywords: {
+      suit: ['coat', 'jacket', 'sweater', 'cardigan', 'hoodie', 'winter'],
+      pants: ['winter', 'trouser', 'jean', 'warm'],
+      shoes: ['boot', 'winter', 'shoe'],
+      hat: ['beanie', 'winter', 'hat', 'cap']
+    },
+    colors: { suit: ['original', 'black', 'gray', 'blue', 'brown', 'red'], pants: ['original', 'black', 'blue', 'gray'], shoes: ['original', 'black', 'brown'] }
+  },
+  tourism: {
+    id: 'tourism', name: 'Turizm', slug: 'turizm',
+    description: 'Gezi, tatil ve seyahat kıyafetleri.',
+    keywords: {
+      suit: ['travel', 'casual', 'shirt', 'tshirt', 'jacket', 'dress'],
+      pants: ['short', 'casual', 'jean', 'trouser'],
+      shoes: ['sneaker', 'sandal', 'shoe', 'boot'],
+      hat: ['sun', 'cap', 'hat']
+    },
+    colors: { suit: ['original', 'blue', 'white', 'green', 'yellow'], pants: ['original', 'blue', 'black', 'white'], shoes: ['original', 'white', 'brown'] }
+  },
+  education: {
+    id: 'education', name: 'Eğitim', slug: 'egitim',
+    description: 'Okul, kampüs ve eğitim ortamına uygun günlük giyim.',
+    keywords: {
+      suit: ['teacher', 'school', 'casual', 'shirt', 'sweater', 'cardigan'],
+      pants: ['casual', 'trouser', 'jean', 'skirt'],
+      shoes: ['flat', 'sneaker', 'shoe'],
+      hat: ['hat', 'cap']
+    },
+    colors: { suit: ['original', 'blue', 'gray', 'black', 'white'], pants: ['original', 'blue', 'black', 'gray'], shoes: ['original', 'black', 'white'] }
+  },
+  fantasy: {
+    id: 'fantasy', name: 'Fantastik', slug: 'fantastik',
+    description: 'Fantastik ve tarihî esintili kostümler.',
+    keywords: {
+      suit: ['fantasy', 'medieval', 'robe', 'tunic', 'cloak', 'armor', 'dress'],
+      pants: ['medieval', 'fantasy', 'trouser', 'robe'],
+      shoes: ['boot', 'medieval', 'fantasy'],
+      hat: ['wizard', 'medieval', 'hat', 'hood']
+    },
+    colors: { suit: ['original', 'black', 'brown', 'red', 'green', 'blue'], pants: ['original', 'black', 'brown', 'gray'], shoes: ['original', 'black', 'brown'] }
+  },
+  mixed: {
+    id: 'mixed', name: 'Karışık topluluk', slug: 'karisik',
+    description: 'Farklı giyim tarzları aynı toplulukta rastgele karıştırılır.',
+    keywords: {}, colors: null
+  }
+});
+
+const normalize = value => String(value || '').toLocaleLowerCase('tr')
+  .replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^a-z0-9]+/g, ' ').trim();
+
+const CUSTOM_ALIASES = [
+  ['beach', ['plaj', 'sahil', 'deniz', 'yaz tatili', 'havuz']],
+  ['city', ['sehir', 'sokak', 'gundelik', 'mahalle']],
+  ['sport', ['spor', 'fitness', 'futbol', 'basketbol', 'tenis']],
+  ['business', ['is dunyasi', 'ofis', 'is yeri', 'kurumsal']],
+  ['events', ['dugun', 'davet', 'tören', 'toren', 'mezuniyet']],
+  ['village', ['koy', 'kirsal', 'ciftlik', 'tarim']],
+  ['winter', ['kis', 'kar', 'soguk', 'dag']],
+  ['tourism', ['turizm', 'gezi', 'seyahat', 'tatil']],
+  ['education', ['egitim', 'okul', 'universite', 'kampus']],
+  ['fantasy', ['fantastik', 'orta cag', 'buyu', 'buyucu', 'tarihsel']]
+];
+
+export function resolveCommunityTheme(id, customName = '') {
+  if (id !== 'custom') return COMMUNITY_THEMES[id] || COMMUNITY_THEMES.mixed;
+  const name = String(customName || '').trim().slice(0, 32);
+  const normalized = normalize(name);
+  const match = CUSTOM_ALIASES.find(([, words]) => words.some(word => normalized.includes(normalize(word))));
+  const base = match ? COMMUNITY_THEMES[match[0]] : COMMUNITY_THEMES.mixed;
+  const slug = normalized.replace(/\s+/g, '_').slice(0, 28) || 'ozel';
+  return { ...base, id: 'custom', baseId: base.id, name, slug, custom: true };
+}
