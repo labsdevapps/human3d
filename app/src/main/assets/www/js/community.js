@@ -24,8 +24,8 @@ $('#communityCreate').addEventListener('click', async () => {
   if (running) return;
   const input = $('#communityCount');
   const count = Number(input.value);
-  if (!Number.isSafeInteger(count) || count < 2 || count > 100) {
-    toast('2 ile 100 arasında karakter sayısı girmelisin.');
+  if (!Number.isSafeInteger(count) || count < 1 || count > 100) {
+    toast('1 ile 100 arasında karakter sayısı girmelisin.');
     input.focus();
     return;
   }
@@ -37,9 +37,54 @@ $('#communityCreate').addEventListener('click', async () => {
     return;
   }
 
-  running = true;
+  const requiredAds = count === 1 ? 1 : count === 2 ? 2 : count <= 10 ? 3 : count <= 20 ? 5 : count <= 30 ? 7 : count <= 50 ? 10 : count <= 75 ? 15 : 20;
   const button = $('#communityCreate');
   const progress = $('#communityProgress');
+  if (!window.AndroidBridge?.requestCommunityRewardedAd) {
+    toast('Ödüllü reklam sistemi kullanılamıyor. Topluluk oluşturulmadı.');
+    return;
+  }
+  running = true;
+  button.disabled = true;
+  input.disabled = true;
+  themeSelect.disabled = true;
+  customName.disabled = true;
+  try {
+    for (let ad = 1; ad <= requiredAds; ad++) {
+      progress.textContent = `Ödüllü reklam ${ad} / ${requiredAds} tamamlanmalı. Reklam tamamlanmadan karakterler oluşturulmaz.`;
+      const rewarded = await new Promise(resolve => {
+        let settled = false;
+        window.onCommunityRewardResult = (earned, message) => {
+          if (settled) return;
+          settled = true;
+          window.onCommunityRewardResult = null;
+          resolve({ earned: !!earned, message: message || '' });
+        };
+        window.AndroidBridge.requestCommunityRewardedAd();
+        setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          window.onCommunityRewardResult = null;
+          resolve({ earned: false, message: 'Reklam yanıtı alınamadı. Tekrar deneyebilirsin.' });
+        }, 180000);
+      });
+      if (!rewarded.earned) {
+        progress.textContent = rewarded.message || 'Reklam tamamlanmadı. Karakter üretimi başlatılmadı.';
+        toast(progress.textContent);
+        return;
+      }
+    }
+  } finally {
+    if (running) {
+      running = false;
+      button.disabled = false;
+      input.disabled = false;
+      themeSelect.disabled = false;
+      customName.disabled = false;
+    }
+  }
+
+  running = true;
   const randomButton = $('#randomChar');
   button.disabled = true;
   input.disabled = true;
