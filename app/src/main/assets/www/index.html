@@ -331,7 +331,8 @@ span.thumb{display:grid;place-items:center;font-size:24px}
   const updateAdCost = () => {
     const n = Math.max(1, Math.min(100, Number(countInput.value) || 1));
     const ads = n === 1 ? 1 : n === 2 ? 2 : n <= 10 ? 3 : n <= 20 ? 5 : n <= 30 ? 7 : n <= 50 ? 10 : n <= 75 ? 15 : 20;
-    adCost.textContent = `Bu üretim için ${ads} ödüllü reklam gerekir.`;
+    const tr = value => window.MH_I18N?.translate(value) || value;
+    adCost.textContent = `${tr('Bu üretim için')} ${ads} ${tr('ödüllü reklam gerekir.')}`;
   };
   countInput.addEventListener('input', updateAdCost);
   updateAdCost();
