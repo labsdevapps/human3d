@@ -218,6 +218,40 @@ public class MainActivity extends Activity {
                 showRewarded(() -> js(g), () -> js(g));
             });
         }
+        @JavascriptInterface public void requestCommunityRewardedAd() {
+            runOnUiThread(() -> {
+                if (rewAd == null) {
+                    loadRew();
+                    js("window.onCommunityRewardResult&&window.onCommunityRewardResult(false,'Ödüllü reklam henüz hazır değil. Biraz sonra tekrar dene.')");
+                    return;
+                }
+                final RewardedAd a = rewAd;
+                rewAd = null;
+                final boolean[] earned = {false};
+                a.setFullScreenContentCallback(new FullScreenContentCallback() {
+                    @Override public void onAdShowedFullScreenContent() {
+                        showing = true;
+                        sp.edit().putLong("lastfull", now()).apply();
+                    }
+                    @Override public void onAdDismissedFullScreenContent() {
+                        showing = false;
+                        sp.edit().putLong("lastfull", now()).apply();
+                        loadRew();
+                        if (!earned[0]) js("window.onCommunityRewardResult&&window.onCommunityRewardResult(false,'Reklam ödülü tamamlanmadı. Üretim başlatılmadı.')");
+                    }
+                    @Override public void onAdFailedToShowFullScreenContent(AdError e) {
+                        showing = false;
+                        loadRew();
+                        js("window.onCommunityRewardResult&&window.onCommunityRewardResult(false,'Reklam gösterilemedi. Tekrar deneyebilirsin.')");
+                    }
+                });
+                a.show(MainActivity.this, item -> {
+                    earned[0] = true;
+                    js("window.onCommunityRewardResult&&window.onCommunityRewardResult(true,'')");
+                });
+            });
+        }
+
         @JavascriptInterface public void watchForAdFree() {
             runOnUiThread(() -> showRewarded(() -> {
                 int c = sp.getInt("cnt", 0) + 1;
