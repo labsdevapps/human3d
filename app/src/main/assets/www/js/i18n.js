@@ -497,8 +497,13 @@
     for (const [a,b] of Object.entries(dict).sort((a,b)=>b[0].length-a[0].length)) out = out.split(a).join(b);
     // If a phrase has no translation in the selected locale, use the existing
     // English catalogue rather than leaving Turkish text in the interface.
-    for (const [a,b] of phraseList) out = out.split(a).join(b);
+    // Do not override entries that intentionally remain the same in a locale (e.g. Indonesian).
+    const localizedKeys = new Set(Object.keys(dict).map(key => key.toLocaleLowerCase('tr')));
+    for (const [a,b] of phraseList) {
+      if (!localizedKeys.has(a.toLocaleLowerCase('tr'))) out = out.split(a).join(b);
+    }
     for (const [a,b] of wordList) {
+      if (localizedKeys.has(a.toLocaleLowerCase('tr'))) continue;
       const re = new RegExp('(^|[^\\p{L}\\p{N}])'+escapeRx(a)+'(?=$|[^\\p{L}\\p{N}])','giu');
       out = out.replace(re, (_,p) => p+b);
     }
