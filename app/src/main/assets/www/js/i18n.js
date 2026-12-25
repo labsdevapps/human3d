@@ -190,13 +190,16 @@
     "Temaya uygun 3B model kullanılan parçalar:": "Items using a theme-matched 3D model:",
     "Bu tema için özel 3B kıyafet eşleşmesi bulunamadı; genel rastgele gardırop kullanıldı.": "No theme-specific 3D clothing match was found; the general random wardrobe was used.",
     "İşlem": "Process stopped at character",
-    "karakterde durdu. Tamamlanan:": " . Completed:",
+    "karakterde durdu. Tamamlanan:": "stopped at character. Completed:",
     "Hata:": "Error:",
     "Toplu üretim durdu:": "Batch generation stopped:",
     "Ödüllü reklam sistemi kullanılamıyor. Topluluk oluşturulmadı.": "The rewarded ad system is unavailable. The community was not created.",
     "1 ile 100 arasında karakter sayısı girmelisin.": "Enter a character count between 1 and 100.",
     "Özel topluluk için bir ad yazmalısın.": "Enter a name for the custom community.",
-    "topluluğu için karakter oluşturuluyor…": "community character is being generated…"
+    "topluluğu için karakter oluşturuluyor…": "community character is being generated…",
+    "karakter ": "character ",
+    "topluluğu olarak kaydedildi.": "community was saved.",
+    "İşlem ": "Process "
   },
   "es": {
     "Topluluk konsepti": "Tema de la comunidad",
@@ -246,7 +249,12 @@
     "Uygun plaj modeli bulunmayan parçalar giydirilmedi:": "No se equiparon las prendas sin un modelo de playa adecuado:",
     "Bazı kıyafet türlerinde bu temaya özel model bulunamadığı için genel gardıroptan seçim yapıldı:": "Se usó el vestuario general cuando no había un modelo específico para el tema:",
     "Temaya uygun 3B model kullanılan parçalar:": "Prendas que usan modelos 3D adecuados al tema:",
-    "Bu tema için özel 3B kıyafet eşleşmesi bulunamadı; genel rastgele gardırop kullanıldı.": "No se encontró ropa 3D específica para este tema; se usó el vestuario aleatorio general."
+    "Bu tema için özel 3B kıyafet eşleşmesi bulunamadı; genel rastgele gardırop kullanıldı.": "No se encontró ropa 3D específica para este tema; se usó el vestuario aleatorio general.",
+    "karakter ": "personaje ",
+    "topluluğu olarak kaydedildi.": "comunidad guardada.",
+    "İşlem ": "Proceso ",
+    "karakterde durdu. Tamamlanan:": "detenido en el personaje. Completados:",
+    "Hata:": "Error:"
   },
   "pt": {
     "Topluluk konsepti": "Tema da comunidade",
@@ -296,7 +304,12 @@
     "Uygun plaj modeli bulunmayan parçalar giydirilmedi:": "Peças sem modelo de praia adequado não foram vestidas:",
     "Bazı kıyafet türlerinde bu temaya özel model bulunamadığı için genel gardıroptan seçim yapıldı:": "O guarda-roupa geral foi usado quando não havia modelo específico para o tema:",
     "Temaya uygun 3B model kullanılan parçalar:": "Peças que usam modelos 3D adequados ao tema:",
-    "Bu tema için özel 3B kıyafet eşleşmesi bulunamadı; genel rastgele gardırop kullanıldı.": "Não foi encontrada roupa 3D específica para este tema; foi usado o guarda-roupa aleatório geral."
+    "Bu tema için özel 3B kıyafet eşleşmesi bulunamadı; genel rastgele gardırop kullanıldı.": "Não foi encontrada roupa 3D específica para este tema; foi usado o guarda-roupa aleatório geral.",
+    "karakter ": "personagem ",
+    "topluluğu olarak kaydedildi.": "comunidade salva.",
+    "İşlem ": "Processo ",
+    "karakterde durdu. Tamamlanan:": "parado no personagem. Concluídos:",
+    "Hata:": "Erro:"
   },
   "ru": {
     "Topluluk konsepti": "Тема сообщества",
@@ -346,7 +359,12 @@
     "Uygun plaj modeli bulunmayan parçalar giydirilmedi:": "Не надеты элементы без подходящей пляжной модели:",
     "Bazı kıyafet türlerinde bu temaya özel model bulunamadığı için genel gardıroptan seçim yapıldı:": "Для элементов без тематической модели использован общий гардероб:",
     "Temaya uygun 3B model kullanılan parçalar:": "Элементы с подходящими 3D-моделями:",
-    "Bu tema için özel 3B kıyafet eşleşmesi bulunamadı; genel rastgele gardırop kullanıldı.": "Для этой темы не найдены специальные 3D-модели одежды; использован общий случайный гардероб."
+    "Bu tema için özel 3B kıyafet eşleşmesi bulunamadı; genel rastgele gardırop kullanıldı.": "Для этой темы не найдены специальные 3D-модели одежды; использован общий случайный гардероб.",
+    "karakter ": "персонаж ",
+    "topluluğu olarak kaydedildi.": "сообщество сохранено.",
+    "İşlem ": "Операция ",
+    "karakterde durdu. Tamamlanan:": "остановлена на персонаже. Завершено:",
+    "Hata:": "Ошибка:"
   },
   "fr": {
     "Topluluk konsepti": "Thème de la communauté",
@@ -396,7 +414,12 @@
     "Uygun plaj modeli bulunmayan parçalar giydirilmedi:": "Les éléments sans modèle de plage adapté n’ont pas été équipés :",
     "Bazı kıyafet türlerinde bu temaya özel model bulunamadığı için genel gardıroptan seçim yapıldı:": "La garde-robe générale a été utilisée lorsqu’aucun modèle spécifique au thème n’était disponible :",
     "Temaya uygun 3B model kullanılan parçalar:": "Éléments utilisant des modèles 3D adaptés au thème :",
-    "Bu tema için özel 3B kıyafet eşleşmesi bulunamadı; genel rastgele gardırop kullanıldı.": "Aucun vêtement 3D spécifique à ce thème n’a été trouvé ; la garde-robe aléatoire générale a été utilisée."
+    "Bu tema için özel 3B kıyafet eşleşmesi bulunamadı; genel rastgele gardırop kullanıldı.": "Aucun vêtement 3D spécifique à ce thème n’a été trouvé ; la garde-robe aléatoire générale a été utilisée.",
+    "karakter ": "personnage ",
+    "topluluğu olarak kaydedildi.": "communauté enregistrée.",
+    "İşlem ": "Opération ",
+    "karakterde durdu. Tamamlanan:": "arrêtée au personnage. Terminés :",
+    "Hata:": "Erreur :"
   },
   "id": {
     "Topluluk konsepti": "Tema komunitas",
@@ -446,7 +469,12 @@
     "Uygun plaj modeli bulunmayan parçalar giydirilmedi:": "Item tanpa model pantai yang sesuai tidak dikenakan:",
     "Bazı kıyafet türlerinde bu temaya özel model bulunamadığı için genel gardıroptan seçim yapıldı:": "Lemari pakaian umum digunakan jika model khusus tema tidak tersedia:",
     "Temaya uygun 3B model kullanılan parçalar:": "Item yang menggunakan model 3D sesuai tema:",
-    "Bu tema için özel 3B kıyafet eşleşmesi bulunamadı; genel rastgele gardırop kullanıldı.": "Tidak ditemukan pakaian 3D khusus untuk tema ini; lemari pakaian acak umum digunakan."
+    "Bu tema için özel 3B kıyafet eşleşmesi bulunamadı; genel rastgele gardırop kullanıldı.": "Tidak ditemukan pakaian 3D khusus untuk tema ini; lemari pakaian acak umum digunakan.",
+    "karakter ": "karakter ",
+    "topluluğu olarak kaydedildi.": "komunitas berhasil disimpan.",
+    "İşlem ": "Proses ",
+    "karakterde durdu. Tamamlanan:": "berhenti pada karakter. Selesai:",
+    "Hata:": "Kesalahan:"
   }
 };
   Object.assign(phrases, communityPhrases.en);
