@@ -218,36 +218,41 @@ public class MainActivity extends Activity {
                 showRewarded(() -> js(g), () -> js(g));
             });
         }
+        private void showCommunityRewarded(final RewardedAd ad) {
+            final boolean[] earned = {false};
+            ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+                @Override public void onAdShowedFullScreenContent() {
+                    showing = true;
+                    sp.edit().putLong("lastfull", now()).apply();
+                }
+                @Override public void onAdDismissedFullScreenContent() {
+                    showing = false;
+                    sp.edit().putLong("lastfull", now()).apply();
+                    if (earned[0]) js("window.onCommunityRewardResult&&window.onCommunityRewardResult(true,'')");
+                    else js("window.onCommunityRewardResult&&window.onCommunityRewardResult(false,'Reklam ödülü tamamlanmadı. Üretim başlatılmadı.')");
+                }
+                @Override public void onAdFailedToShowFullScreenContent(AdError e) {
+                    showing = false;
+                    js("window.onCommunityRewardResult&&window.onCommunityRewardResult(false,'Reklam gösterilemedi. Tekrar deneyebilirsin.')");
+                }
+            });
+            ad.show(MainActivity.this, item -> earned[0] = true);
+        }
+
         @JavascriptInterface public void requestCommunityRewardedAd() {
             runOnUiThread(() -> {
-                if (rewAd == null) {
-                    loadRew();
-                    js("window.onCommunityRewardResult&&window.onCommunityRewardResult(false,'Ödüllü reklam henüz hazır değil. Biraz sonra tekrar dene.')");
+                if (rewAd != null) {
+                    RewardedAd ad = rewAd;
+                    rewAd = null;
+                    showCommunityRewarded(ad);
                     return;
                 }
-                final RewardedAd a = rewAd;
-                rewAd = null;
-                final boolean[] earned = {false};
-                a.setFullScreenContentCallback(new FullScreenContentCallback() {
-                    @Override public void onAdShowedFullScreenContent() {
-                        showing = true;
-                        sp.edit().putLong("lastfull", now()).apply();
+                // Önceki reklamdan sonra sıradaki reklam henüz yüklenmediyse bekle ve hazır olunca göster.
+                RewardedAd.load(MainActivity.this, ID_REW, new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
+                    @Override public void onAdLoaded(RewardedAd ad) { showCommunityRewarded(ad); }
+                    @Override public void onAdFailedToLoad(LoadAdError error) {
+                        js("window.onCommunityRewardResult&&window.onCommunityRewardResult(false,'Ödüllü reklam yüklenemedi. Biraz sonra tekrar dene.')");
                     }
-                    @Override public void onAdDismissedFullScreenContent() {
-                        showing = false;
-                        sp.edit().putLong("lastfull", now()).apply();
-                        loadRew();
-                        if (!earned[0]) js("window.onCommunityRewardResult&&window.onCommunityRewardResult(false,'Reklam ödülü tamamlanmadı. Üretim başlatılmadı.')");
-                    }
-                    @Override public void onAdFailedToShowFullScreenContent(AdError e) {
-                        showing = false;
-                        loadRew();
-                        js("window.onCommunityRewardResult&&window.onCommunityRewardResult(false,'Reklam gösterilemedi. Tekrar deneyebilirsin.')");
-                    }
-                });
-                a.show(MainActivity.this, item -> {
-                    earned[0] = true;
-                    js("window.onCommunityRewardResult&&window.onCommunityRewardResult(true,'')");
                 });
             });
         }
