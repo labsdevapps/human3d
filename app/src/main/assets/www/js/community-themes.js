@@ -34,14 +34,19 @@ export const COMMUNITY_THEMES = Object.freeze({
   },
   sport: {
     id: 'sport', name: 'Spor', slug: 'spor',
-    description: 'Spor ve hareket giyimi.',
+    description: 'Antrenman, koşu ve takım sporlarına uygun spor giyimi.',
+    strict: true,
     keywords: {
-      suit: ['sport', 'tracksuit', 'tennis', 'jersey', 'athletic'],
-      pants: ['sport', 'tracksuit', 'tennis', 'short', 'legging'],
-      shoes: ['sport', 'sneaker', 'trainer'],
+      suit: ['sport', 'sportsuit', 'athletic', 'tracksuit', 'jersey', 'tennis'],
+      pants: ['sport', 'tracksuit', 'legging', 'athletic', 'tennis', 'short'],
+      shoes: ['sneaker', 'running', 'tennis', 'trainer', 'sport'],
       hat: ['sport', 'cap']
     },
-    colors: { suit: ['original', 'blue', 'red', 'black', 'white', 'green'], pants: ['original', 'black', 'blue', 'gray'], shoes: ['original', 'white', 'black'] }
+    colors: {
+      suit: ['original', 'blue', 'red', 'black', 'white', 'green', 'yellow'],
+      pants: ['original', 'black', 'blue', 'gray', 'red'],
+      shoes: ['original', 'white', 'black', 'gray']
+    }
   },
   business: {
     id: 'business', name: 'İş dünyası', slug: 'is_dunyasi',
