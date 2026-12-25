@@ -618,6 +618,7 @@ const firstCloth = (kind, gender) => {
       if (randomGenerationInProgress || btn.disabled) return;
       randomGenerationInProgress = true;
       btn.disabled = true;
+      window.__communityThemeResult = null;
       try {
         const wv = (window.__wish && window.__wish.ov) || {};
         const activeCommunityTheme = window.__communityTheme || null;
@@ -694,7 +695,6 @@ const firstCloth = (kind, gender) => {
           themeMatchedSlots.length = 0;
           themeFallbackSlots.length = 0;
           const themeGender = Number(o.gender) >= 50 ? 'male' : 'female';
-          const previousGender = gender;
           // Topluluk karakterinin son cinsiyetine göre doğru kıyafet havuzu kullanılır.
           const pickThemeClothing = kind => {
             const candidates = data.clothes.variants.filter(v => v.kind === kind &&
@@ -717,7 +717,6 @@ const firstCloth = (kind, gender) => {
           o.hat = pickThemeClothing('hat');
           if (isFullBodyCloth(o.suit)) o.pants = 'none';
           else o.pants = pickThemeClothing('pants');
-          void previousGender;
         }
         // Metinle verilen isteklerden sonra da cinsiyet/tek parça kurallarını koru.
         const finalGender = Number(o.gender) >= 50 ? 'male' : 'female';
@@ -738,7 +737,11 @@ const firstCloth = (kind, gender) => {
         // Kaş ve kirpik varyasyonlarını da mevcut seçim alanlarına uygula.
         if (brows.length) { const b = randomPick(brows).name; $('#browSel').value = b; view.setHair('brow', b); }
         if (lashes.length) { const l = randomPick(lashes).name; $('#lashSel').value = l; view.setHair('lash', l); }
-      } catch (e) { toast('Karakter oluşturulamadı: ' + (e.message || e)); }
+      } catch (e) {
+        const message = e.message || String(e);
+        window.__communityThemeResult = activeCommunityTheme ? { error: message } : null;
+        toast('Karakter oluşturulamadı: ' + message);
+      }
       finally { randomGenerationInProgress = false; btn.disabled = false; }
     };
     $('#applyChar').onclick = async () => {

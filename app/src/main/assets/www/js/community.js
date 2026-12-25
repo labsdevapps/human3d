@@ -80,6 +80,7 @@ $('#communityCreate').addEventListener('click', async () => {
       await frames();
 
       const themeResult = window.__communityThemeResult || { matchedSlots: [], fallbackSlots: [] };
+      if (themeResult.error) throw new Error(themeResult.error);
       for (const slot of themeResult.matchedSlots || []) matchedCounts[slot] = (matchedCounts[slot] || 0) + 1;
       for (const slot of themeResult.fallbackSlots || []) fallbackCounts[slot] = (fallbackCounts[slot] || 0) + 1;
 
