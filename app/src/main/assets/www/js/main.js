@@ -723,6 +723,7 @@ const firstCloth = (kind, gender) => {
               return randomPick(exact.length ? exact : themed).name;
             }
             if (words && words.length && !themeFallbackSlots.includes(kind)) themeFallbackSlots.push(kind);
+            if (activeCommunityTheme.strict) return 'none';
             const exact = candidates.filter(v => v.gender === themeGender);
             return randomPick(exact.length ? exact : candidates)?.name || 'none';
           };
@@ -750,7 +751,7 @@ const firstCloth = (kind, gender) => {
           !CLOTH_QUALITY_BLOCKLIST.has(v.name));
         for (const kind of ['suit', 'pants', 'shoes', 'hat']) {
           if (o[kind] && o[kind] !== 'none' && !validCloth(kind, o[kind])) {
-            o[kind] = activeCommunityTheme?.id === 'beach' ? 'none' : firstCloth(kind, finalGender);
+            o[kind] = (activeCommunityTheme?.id === 'beach' || activeCommunityTheme?.strict) ? 'none' : firstCloth(kind, finalGender);
           }
         }
         if (activeCommunityTheme?.id === 'beach') {
@@ -765,7 +766,7 @@ const firstCloth = (kind, gender) => {
             o.pants = valid.length ? randomPick(valid).name : 'none';
           }
         } else if (isFullBodyCloth(o.suit)) o.pants = 'none';
-        else if (!o.pants || o.pants === 'none') o.pants = firstCloth('pants', finalGender);
+        else if ((!o.pants || o.pants === 'none') && !activeCommunityTheme?.strict) o.pants = firstCloth('pants', finalGender);
         await applyChar(minorSafe(o), { silent: true });
         window.__communityThemeResult = activeCommunityTheme ? {
           matchedSlots: [...themeMatchedSlots],

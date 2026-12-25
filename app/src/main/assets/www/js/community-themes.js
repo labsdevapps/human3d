@@ -23,11 +23,12 @@ export const COMMUNITY_THEMES = Object.freeze({
   city: {
     id: 'city', name: 'Şehir yaşamı', slug: 'sehir',
     description: 'Günlük şehir giyimi ve modern kombinler.',
+    strict: true,
     keywords: {
-      suit: ['casual', 'shirt', 'tshirt', 'jacket', 'hoodie', 'top'],
-      pants: ['jean', 'casual', 'trouser', 'pant', 'skirt'],
-      shoes: ['sneaker', 'shoe', 'boot'],
-      hat: ['cap', 'hat', 'beanie']
+      suit: ['casual', 'shirt', 'tshirt', 'jacket', 'hoodie', 'top', 'blouse', 'sweater', 'cardigan', 'dress', 'skirt'],
+      pants: ['jean', 'denim', 'trouser', 'pants', 'pant', 'skirt', 'short'],
+      shoes: ['sneaker', 'shoe', 'boot', 'loafer', 'heel', 'flat'],
+      hat: ['cap', 'hat', 'beanie', 'fedora']
     },
     colors: { suit: ['original', 'black', 'gray', 'white', 'blue', 'brown'], pants: ['original', 'black', 'blue', 'gray'], shoes: ['original', 'white', 'black', 'brown'] }
   },
