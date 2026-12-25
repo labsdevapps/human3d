@@ -82,14 +82,19 @@ export const COMMUNITY_THEMES = Object.freeze({
   },
   village: {
     id: 'village', name: 'Köy yaşamı', slug: 'koy_yasami',
-    description: 'Kırsal ve günlük çalışma kıyafetleri.',
+    description: 'Köy gündeliği, tarla ve çiftlik işleri için sade, rahat kırsal giyim.',
+    strict: true,
     keywords: {
-      suit: ['farmer', 'work', 'overall', 'shirt', 'tunic', 'casual'],
-      pants: ['work', 'overall', 'jean', 'casual', 'trouser'],
+      suit: ['farmer', 'work', 'overall', 'coverall', 'shirt', 'tunic', 'casual'],
+      pants: ['work', 'overall', 'coverall', 'jean', 'casual', 'trouser'],
       shoes: ['boot', 'work', 'shoe'],
       hat: ['farmer', 'straw', 'hat']
     },
-    colors: { suit: ['original', 'brown', 'green', 'blue', 'gray'], pants: ['original', 'blue', 'brown', 'gray'], shoes: ['original', 'brown', 'black'] }
+    colors: {
+      suit: ['original', 'brown', 'green', 'blue', 'gray', 'beige'],
+      pants: ['original', 'blue', 'brown', 'gray'],
+      shoes: ['original', 'brown', 'black']
+    }
   },
   winter: {
     id: 'winter', name: 'Kış yaşamı', slug: 'kis',
