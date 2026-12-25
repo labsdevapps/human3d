@@ -286,8 +286,9 @@ span.thumb{display:grid;place-items:center;font-size:24px}
       <div id="communityThemeHint" class="hint">Plaj konseptine uygun kıyafet ve aksesuarlar mevcut 3B gardıroptan seçilir. Her karakter farklı oluşturulur.</div>
       <h4>Karakter sayısı ve dosya biçimi</h4>
       <div class="hint">Her karakter ayrı oluşturulur, Kaydedilenler'e eklenir ve telefona ayrı dosya olarak kaydedilir.</div>
-      <label for="communityCount">Karakter sayısı <span>2–100 karakter</span></label>
-      <input id="communityCount" type="number" min="2" max="100" step="1" value="15" inputmode="numeric" style="width:100%;margin:6px 0 10px;padding:12px;border:1px solid #3a424d;border-radius:10px;background:#1c2128;color:var(--fg);font-size:17px">
+      <label for="communityCount">Karakter sayısı <span>1–100 karakter</span></label>
+      <input id="communityCount" type="number" min="1" max="100" step="1" value="15" inputmode="numeric" style="width:100%;margin:6px 0 6px;padding:12px;border:1px solid #3a424d;border-radius:10px;background:#1c2128;color:var(--fg);font-size:17px">
+      <div id="communityAdCost" class="hint">Bu üretim için 5 ödüllü reklam gerekir.</div>
       <label for="communityFormat">Dışa aktarma biçimi</label>
       <select id="communityFormat" style="width:100%;margin:6px 0 10px;padding:12px;border:1px solid #3a424d;border-radius:10px;background:#1c2128;color:var(--fg);font-size:16px"><option value="glb">GLB (.glb)</option><option value="gltf">glTF (.gltf)</option></select>
       <button type="button" id="communityCreate" style="width:100%;padding:12px;border:0;border-radius:10px;background:var(--acc);color:white;font-size:15px">Karakterleri oluştur</button>
@@ -326,6 +327,14 @@ span.thumb{display:grid;place-items:center;font-size:24px}
   };
   btn.onclick = () => setOpen(true);
   // Yan menü sekmeleri: Kaydedilenler / Topluluk Oluştur
+  const countInput = el('communityCount'), adCost = el('communityAdCost');
+  const updateAdCost = () => {
+    const n = Math.max(1, Math.min(100, Number(countInput.value) || 1));
+    const ads = n === 1 ? 1 : n === 2 ? 2 : n <= 10 ? 3 : n <= 20 ? 5 : n <= 30 ? 7 : n <= 50 ? 10 : n <= 75 ? 15 : 20;
+    adCost.textContent = `Bu üretim için ${ads} ödüllü reklam gerekir.`;
+  };
+  countInput.addEventListener('input', updateAdCost);
+  updateAdCost();
   el('menuTabs').addEventListener('click', event => {
     const tab = event.target.closest('button[data-m]');
     if (!tab) return;
