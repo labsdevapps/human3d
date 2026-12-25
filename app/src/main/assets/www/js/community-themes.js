@@ -147,14 +147,19 @@ export const COMMUNITY_THEMES = Object.freeze({
   },
   fantasy: {
     id: 'fantasy', name: 'Fantastik', slug: 'fantastik',
-    description: 'Fantastik ve tarihî esintili kostümler.',
+    description: 'Fantastik, masalsı ve Orta Çağ esintili karakter kostümleri.',
+    strict: true,
     keywords: {
-      suit: ['fantasy', 'medieval', 'robe', 'tunic', 'cloak', 'armor', 'dress'],
-      pants: ['medieval', 'fantasy', 'trouser', 'robe'],
+      suit: ['fantasy', 'medieval', 'robe', 'tunic', 'cloak', 'armor', 'dress', 'wizard'],
+      pants: ['medieval', 'fantasy', 'trouser', 'robe', 'armor'],
       shoes: ['boot', 'medieval', 'fantasy'],
-      hat: ['wizard', 'medieval', 'hat', 'hood']
+      hat: ['wizard', 'medieval', 'hat', 'hood', 'fantasy']
     },
-    colors: { suit: ['original', 'black', 'brown', 'red', 'green', 'blue'], pants: ['original', 'black', 'brown', 'gray'], shoes: ['original', 'black', 'brown'] }
+    colors: {
+      suit: ['original', 'black', 'brown', 'red', 'green', 'blue', 'purple', 'gold'],
+      pants: ['original', 'black', 'brown', 'gray'],
+      shoes: ['original', 'black', 'brown']
+    }
   },
   mixed: {
     id: 'mixed', name: 'Karışık topluluk', slug: 'karisik',
