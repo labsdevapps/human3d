@@ -98,14 +98,20 @@ export const COMMUNITY_THEMES = Object.freeze({
   },
   winter: {
     id: 'winter', name: 'Kış yaşamı', slug: 'kis',
-    description: 'Soğuk hava için katmanlı kıyafetler.',
+    description: 'Soğuk havaya uygun kalın dış giyim ve uzun pantolon tonlarında kış kombinleri.',
+    strict: true,
     keywords: {
-      suit: ['coat', 'jacket', 'sweater', 'cardigan', 'hoodie', 'winter'],
-      pants: ['winter', 'trouser', 'jean', 'warm'],
+      // Yalnızca depodaki mevcut kıyafet adlarıyla eşleşen parçalar seçilir.
+      suit: ['jacket', 'coat', 'winter', 'sweater', 'cardigan', 'hoodie'],
+      pants: ['winter', 'trouser', 'jean', 'warm', 'coveralls'],
       shoes: ['boot', 'winter', 'shoe'],
       hat: ['beanie', 'winter', 'hat', 'cap']
     },
-    colors: { suit: ['original', 'black', 'gray', 'blue', 'brown', 'red'], pants: ['original', 'black', 'blue', 'gray'], shoes: ['original', 'black', 'brown'] }
+    colors: {
+      suit: ['original', 'black', 'gray', 'blue', 'brown', 'red', 'green'],
+      pants: ['original', 'black', 'blue', 'gray', 'brown'],
+      shoes: ['original', 'black', 'brown']
+    }
   },
   tourism: {
     id: 'tourism', name: 'Turizm', slug: 'turizm',
