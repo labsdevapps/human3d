@@ -66,14 +66,19 @@ export const COMMUNITY_THEMES = Object.freeze({
   },
   events: {
     id: 'events', name: 'Düğün ve davet', slug: 'dugun_davet',
-    description: 'Davet, tören ve özel gün kıyafetleri.',
+    description: 'Düğün, nişan, gala, mezuniyet ve özel davetler için şık/resmî giyim.',
+    strict: true,
     keywords: {
-      suit: ['wedding', 'gown', 'evening', 'formal', 'elegant', 'dress'],
-      pants: ['formal', 'suit', 'trouser'],
-      shoes: ['heel', 'formal', 'dress', 'shoe'],
-      hat: ['formal', 'fascinator', 'hat']
+      suit: ['wedding', 'gown', 'evening', 'formal', 'elegant', 'dress', 'suit', 'female_elegantsuit', 'male_elegantsuit'],
+      pants: ['formal', 'suit', 'trouser', 'slack', 'elegant'],
+      shoes: ['heel', 'formal', 'dress', 'shoe', 'elegant'],
+      hat: ['formal', 'fascinator', 'elegant']
     },
-    colors: { suit: ['original', 'black', 'white', 'blue', 'pink', 'red'], pants: ['original', 'black', 'gray'], shoes: ['original', 'black', 'brown', 'white'] }
+    colors: {
+      suit: ['original', 'black', 'white', 'blue', 'pink', 'red', 'purple', 'silver'],
+      pants: ['original', 'black', 'gray', 'blue'],
+      shoes: ['original', 'black', 'brown', 'white']
+    }
   },
   village: {
     id: 'village', name: 'Köy yaşamı', slug: 'koy_yasami',
