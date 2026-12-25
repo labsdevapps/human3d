@@ -50,14 +50,19 @@ export const COMMUNITY_THEMES = Object.freeze({
   },
   business: {
     id: 'business', name: 'İş dünyası', slug: 'is_dunyasi',
-    description: 'Ofis ve profesyonel giyim.',
+    description: 'Ofis, iş görüşmesi ve profesyonel çalışma ortamına uygun resmi giyim.',
+    strict: true,
     keywords: {
-      suit: ['suit', 'formal', 'elegant', 'business', 'blazer'],
-      pants: ['formal', 'suit', 'trouser', 'slack'],
-      shoes: ['formal', 'dress', 'shoe', 'heel'],
-      hat: ['formal', 'hat']
+      suit: ['business', 'formal', 'office', 'blazer', 'suit', 'dress shirt', 'pencil skirt', 'formal dress'],
+      pants: ['formal', 'business', 'trouser', 'slack', 'suit pants', 'pencil skirt'],
+      shoes: ['formal', 'dress shoe', 'oxford', 'loafer', 'heel', 'pump'],
+      hat: ['formal', 'business']
     },
-    colors: { suit: ['original', 'black', 'gray', 'blue', 'white'], pants: ['original', 'black', 'gray', 'blue'], shoes: ['original', 'black', 'brown'] }
+    colors: {
+      suit: ['original', 'black', 'gray', 'blue', 'white', 'brown'],
+      pants: ['original', 'black', 'gray', 'blue'],
+      shoes: ['original', 'black', 'brown']
+    }
   },
   events: {
     id: 'events', name: 'Düğün ve davet', slug: 'dugun_davet',
