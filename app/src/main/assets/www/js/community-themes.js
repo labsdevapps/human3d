@@ -131,14 +131,19 @@ export const COMMUNITY_THEMES = Object.freeze({
   },
   education: {
     id: 'education', name: 'Eğitim', slug: 'egitim',
-    description: 'Okul, kampüs ve eğitim ortamına uygun günlük giyim.',
+    description: 'Öğretmen, öğrenci ve akademik personel için okul, kampüs ve sınıf ortamına uygun sade günlük giyim.',
+    strict: true,
     keywords: {
-      suit: ['teacher', 'school', 'casual', 'shirt', 'sweater', 'cardigan'],
-      pants: ['casual', 'trouser', 'jean', 'skirt'],
-      shoes: ['flat', 'sneaker', 'shoe'],
-      hat: ['hat', 'cap']
+      suit: ['teacher', 'school', 'casual', 'shirt', 'sweater', 'cardigan', 'blouse', 'tshirt'],
+      pants: ['casual', 'trouser', 'jean', 'skirt', 'pant'],
+      shoes: ['flat', 'sneaker', 'shoe', 'loafer'],
+      hat: ['teacher', 'school', 'hat', 'cap']
     },
-    colors: { suit: ['original', 'blue', 'gray', 'black', 'white'], pants: ['original', 'blue', 'black', 'gray'], shoes: ['original', 'black', 'white'] }
+    colors: {
+      suit: ['original', 'blue', 'gray', 'black', 'white', 'brown'],
+      pants: ['original', 'blue', 'black', 'gray'],
+      shoes: ['original', 'black', 'white', 'brown']
+    }
   },
   fantasy: {
     id: 'fantasy', name: 'Fantastik', slug: 'fantastik',
