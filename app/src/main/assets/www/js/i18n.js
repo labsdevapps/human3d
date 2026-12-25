@@ -467,6 +467,13 @@
     }
     const dict = { ...(localePhrases[lang] || {}), ...(communityPhrases[lang] || {}) };
     for (const [a,b] of Object.entries(dict).sort((a,b)=>b[0].length-a[0].length)) out = out.split(a).join(b);
+    // If a phrase has no translation in the selected locale, use the existing
+    // English catalogue rather than leaving Turkish text in the interface.
+    for (const [a,b] of phraseList) out = out.split(a).join(b);
+    for (const [a,b] of wordList) {
+      const re = new RegExp('(^|[^\\p{L}\\p{N}])'+escapeRx(a)+'(?=$|[^\\p{L}\\p{N}])','giu');
+      out = out.replace(re, (_,p) => p+b);
+    }
     return out;
   }
   const attrs = ['placeholder','title','aria-label','aria-description','alt'];
