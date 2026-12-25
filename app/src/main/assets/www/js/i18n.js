@@ -133,7 +133,7 @@
     }
   };
 
-  const communityPhrases = {
+  const communityPhrases = const communityPhrases = {
   "en": {
     "Language / Dil": "Language",
     "Topluluk konsepti": "Community theme",
@@ -169,7 +169,7 @@
     "Karakter sayısı": "Number of characters",
     "1–100 karakter": "1–100 characters",
     "Bu üretim için": "This generation requires",
-    "ödüllü reklam gerekir.": "rewarded ads.",
+    "ödüllü reklam gerekir.": "rewarded ads are required.",
     "Dışa aktarma biçimi": "Export format",
     "Karakterleri oluştur": "Create characters",
     "Ödüllü reklam": "Rewarded ad",
@@ -186,7 +186,7 @@
     "Her karakter ayrı": "Each character is saved as a separate",
     "dosyası olarak kaydedildi.": "file.",
     "Uygun plaj modeli bulunmayan parçalar giydirilmedi:": "Items without a suitable beach model were not equipped:",
-    "Bazı kıyafet türlerinde bu temaya özel model bulunamadığı için genel gardıroptan seçim yapıldı:": "The general wardrobe was used for clothing types without a theme-specific model:",
+    "Bazı kıyafet türlerinde bu temaya özel model bulunamadığı için genel gardıroptan seçim yapıldı:": "The general wardrobe was used where no theme-specific model was available:",
     "Temaya uygun 3B model kullanılan parçalar:": "Items using a theme-matched 3D model:",
     "Bu tema için özel 3B kıyafet eşleşmesi bulunamadı; genel rastgele gardırop kullanıldı.": "No theme-specific 3D clothing match was found; the general random wardrobe was used.",
     "İşlem": "Process stopped at character",
@@ -195,7 +195,8 @@
     "Toplu üretim durdu:": "Batch generation stopped:",
     "Ödüllü reklam sistemi kullanılamıyor. Topluluk oluşturulmadı.": "The rewarded ad system is unavailable. The community was not created.",
     "1 ile 100 arasında karakter sayısı girmelisin.": "Enter a character count between 1 and 100.",
-    "Özel topluluk için bir ad yazmalısın.": "Enter a name for the custom community."
+    "Özel topluluk için bir ad yazmalısın.": "Enter a name for the custom community.",
+    "topluluğu için karakter oluşturuluyor…": "community character is being generated…"
   },
   "es": {
     "Topluluk konsepti": "Tema de la comunidad",
@@ -225,7 +226,7 @@
     "Dışa aktarma biçimi": "Formato de exportación",
     "Karakterleri oluştur": "Crear personajes",
     "Ödüllü reklam": "Anuncio con recompensa",
-    "tamamlanmalı. Reklam tamamlanmadan karakterler oluşturulmaz.": "debe completarse. Los personajes no se crearán antes de completar el anuncio.",
+    "tamamlanmalı. Reklam tamamlanmadan karakterler oluşturulmaz.": "debe completarse. No se crearán personajes antes de completar el anuncio.",
     "Ödüllü reklam sistemi kullanılamıyor. Topluluk oluşturulmadı.": "El sistema de anuncios con recompensa no está disponible. No se creó la comunidad.",
     "1 ile 100 arasında karakter sayısı girmelisin.": "Introduce una cantidad entre 1 y 100.",
     "Özel topluluk için bir ad yazmalısın.": "Introduce un nombre para la comunidad personalizada.",
@@ -236,10 +237,16 @@
     "hazırlanıyor…": "se está preparando…",
     "karakter kaydedildi.": "personajes guardados.",
     "Tamamlandı:": "Completado:",
-    "dosyası olarak kaydedildi.": "se guardó como archivo independiente.",
+    "dosyası olarak kaydedildi.": "independiente.",
     "Reklam yanıtı alınamadı. Tekrar deneyebilirsin.": "No se recibió respuesta del anuncio. Puedes intentarlo de nuevo.",
     "Reklam tamamlanmadı. Karakter üretimi başlatılmadı.": "El anuncio no se completó. No se inició la creación.",
-    "Toplu üretim durdu:": "La generación por lotes se detuvo:"
+    "Toplu üretim durdu:": "La generación por lotes se detuvo:",
+    "topluluğu için karakter oluşturuluyor…": "se está creando un personaje para la comunidad…",
+    "Her karakter ayrı": "Cada personaje se guarda como un archivo",
+    "Uygun plaj modeli bulunmayan parçalar giydirilmedi:": "No se equiparon las prendas sin un modelo de playa adecuado:",
+    "Bazı kıyafet türlerinde bu temaya özel model bulunamadığı için genel gardıroptan seçim yapıldı:": "Se usó el vestuario general cuando no había un modelo específico para el tema:",
+    "Temaya uygun 3B model kullanılan parçalar:": "Prendas que usan modelos 3D adecuados al tema:",
+    "Bu tema için özel 3B kıyafet eşleşmesi bulunamadı; genel rastgele gardırop kullanıldı.": "No se encontró ropa 3D específica para este tema; se usó el vestuario aleatorio general."
   },
   "pt": {
     "Topluluk konsepti": "Tema da comunidade",
@@ -269,7 +276,7 @@
     "Dışa aktarma biçimi": "Formato de exportação",
     "Karakterleri oluştur": "Criar personagens",
     "Ödüllü reklam": "Anúncio premiado",
-    "tamamlanmalı. Reklam tamamlanmadan karakterler oluşturulmaz.": "deve ser concluído. Os personagens só serão criados após a conclusão do anúncio.",
+    "tamamlanmalı. Reklam tamamlanmadan karakterler oluşturulmaz.": "deve ser concluído. Os personagens não serão criados antes da conclusão do anúncio.",
     "Ödüllü reklam sistemi kullanılamıyor. Topluluk oluşturulmadı.": "O sistema de anúncios premiados está indisponível. A comunidade não foi criada.",
     "1 ile 100 arasında karakter sayısı girmelisin.": "Informe uma quantidade entre 1 e 100.",
     "Özel topluluk için bir ad yazmalısın.": "Informe um nome para a comunidade personalizada.",
@@ -280,10 +287,16 @@
     "hazırlanıyor…": "sendo preparado…",
     "karakter kaydedildi.": "personagens salvos.",
     "Tamamlandı:": "Concluído:",
-    "dosyası olarak kaydedildi.": "salvo como arquivo separado.",
+    "dosyası olarak kaydedildi.": "individual.",
     "Reklam yanıtı alınamadı. Tekrar deneyebilirsin.": "Não houve resposta do anúncio. Tente novamente.",
     "Reklam tamamlanmadı. Karakter üretimi başlatılmadı.": "O anúncio não foi concluído. A criação não foi iniciada.",
-    "Toplu üretim durdu:": "A geração em lote foi interrompida:"
+    "Toplu üretim durdu:": "A geração em lote foi interrompida:",
+    "topluluğu için karakter oluşturuluyor…": "criando personagem para a comunidade…",
+    "Her karakter ayrı": "Cada personagem é salvo como um arquivo",
+    "Uygun plaj modeli bulunmayan parçalar giydirilmedi:": "Peças sem modelo de praia adequado não foram vestidas:",
+    "Bazı kıyafet türlerinde bu temaya özel model bulunamadığı için genel gardıroptan seçim yapıldı:": "O guarda-roupa geral foi usado quando não havia modelo específico para o tema:",
+    "Temaya uygun 3B model kullanılan parçalar:": "Peças que usam modelos 3D adequados ao tema:",
+    "Bu tema için özel 3B kıyafet eşleşmesi bulunamadı; genel rastgele gardırop kullanıldı.": "Não foi encontrada roupa 3D específica para este tema; foi usado o guarda-roupa aleatório geral."
   },
   "ru": {
     "Topluluk konsepti": "Тема сообщества",
@@ -313,7 +326,7 @@
     "Dışa aktarma biçimi": "Формат экспорта",
     "Karakterleri oluştur": "Создать персонажей",
     "Ödüllü reklam": "Реклама с вознаграждением",
-    "tamamlanmalı. Reklam tamamlanmadan karakterler oluşturulmaz.": "необходимо досмотреть. Персонажи не будут созданы до завершения рекламы.",
+    "tamamlanmalı. Reklam tamamlanmadan karakterler oluşturulmaz.": "необходимо завершить. До завершения рекламы персонажи не создаются.",
     "Ödüllü reklam sistemi kullanılamıyor. Topluluk oluşturulmadı.": "Реклама с вознаграждением недоступна. Сообщество не создано.",
     "1 ile 100 arasında karakter sayısı girmelisin.": "Введите число от 1 до 100.",
     "Özel topluluk için bir ad yazmalısın.": "Введите название сообщества.",
@@ -324,10 +337,16 @@
     "hazırlanıyor…": "подготавливается…",
     "karakter kaydedildi.": "персонажей сохранено.",
     "Tamamlandı:": "Готово:",
-    "dosyası olarak kaydedildi.": "сохранён отдельным файлом.",
+    "dosyası olarak kaydedildi.": "файлом.",
     "Reklam yanıtı alınamadı. Tekrar deneyebilirsin.": "Нет ответа от рекламы. Попробуйте ещё раз.",
     "Reklam tamamlanmadı. Karakter üretimi başlatılmadı.": "Реклама не завершена. Создание персонажей не началось.",
-    "Toplu üretim durdu:": "Пакетное создание остановлено:"
+    "Toplu üretim durdu:": "Пакетное создание остановлено:",
+    "topluluğu için karakter oluşturuluyor…": "создаётся персонаж для сообщества…",
+    "Her karakter ayrı": "Каждый персонаж сохраняется отдельным",
+    "Uygun plaj modeli bulunmayan parçalar giydirilmedi:": "Не надеты элементы без подходящей пляжной модели:",
+    "Bazı kıyafet türlerinde bu temaya özel model bulunamadığı için genel gardıroptan seçim yapıldı:": "Для элементов без тематической модели использован общий гардероб:",
+    "Temaya uygun 3B model kullanılan parçalar:": "Элементы с подходящими 3D-моделями:",
+    "Bu tema için özel 3B kıyafet eşleşmesi bulunamadı; genel rastgele gardırop kullanıldı.": "Для этой темы не найдены специальные 3D-модели одежды; использован общий случайный гардероб."
   },
   "fr": {
     "Topluluk konsepti": "Thème de la communauté",
@@ -353,7 +372,7 @@
     "Karakter sayısı": "Nombre de personnages",
     "1–100 karakter": "1–100 personnages",
     "Bu üretim için": "Cette génération nécessite",
-    "ödüllü reklam gerekir.": "publicités récompensées.",
+    "ödüllü reklam gerekir.": "publicités récompensées sont nécessaires.",
     "Dışa aktarma biçimi": "Format d’exportation",
     "Karakterleri oluştur": "Créer les personnages",
     "Ödüllü reklam": "Publicité récompensée",
@@ -368,10 +387,16 @@
     "hazırlanıyor…": "en préparation…",
     "karakter kaydedildi.": "personnages enregistrés.",
     "Tamamlandı:": "Terminé :",
-    "dosyası olarak kaydedildi.": "enregistré dans un fichier séparé.",
+    "dosyası olarak kaydedildi.": "distinct.",
     "Reklam yanıtı alınamadı. Tekrar deneyebilirsin.": "Aucune réponse de la publicité. Réessayez.",
     "Reklam tamamlanmadı. Karakter üretimi başlatılmadı.": "La publicité n’a pas été terminée. La création n’a pas commencé.",
-    "Toplu üretim durdu:": "La création par lots est arrêtée :"
+    "Toplu üretim durdu:": "La création par lots est arrêtée :",
+    "topluluğu için karakter oluşturuluyor…": "création d’un personnage pour la communauté…",
+    "Her karakter ayrı": "Chaque personnage est enregistré dans un fichier",
+    "Uygun plaj modeli bulunmayan parçalar giydirilmedi:": "Les éléments sans modèle de plage adapté n’ont pas été équipés :",
+    "Bazı kıyafet türlerinde bu temaya özel model bulunamadığı için genel gardıroptan seçim yapıldı:": "La garde-robe générale a été utilisée lorsqu’aucun modèle spécifique au thème n’était disponible :",
+    "Temaya uygun 3B model kullanılan parçalar:": "Éléments utilisant des modèles 3D adaptés au thème :",
+    "Bu tema için özel 3B kıyafet eşleşmesi bulunamadı; genel rastgele gardırop kullanıldı.": "Aucun vêtement 3D spécifique à ce thème n’a été trouvé ; la garde-robe aléatoire générale a été utilisée."
   },
   "id": {
     "Topluluk konsepti": "Tema komunitas",
@@ -397,7 +422,7 @@
     "Karakter sayısı": "Jumlah karakter",
     "1–100 karakter": "1–100 karakter",
     "Bu üretim için": "Pembuatan ini membutuhkan",
-    "ödüllü reklam gerekir.": "iklan berhadiah.",
+    "ödüllü reklam gerekir.": "iklan berhadiah diperlukan.",
     "Dışa aktarma biçimi": "Format ekspor",
     "Karakterleri oluştur": "Buat karakter",
     "Ödüllü reklam": "Iklan berhadiah",
@@ -412,10 +437,16 @@
     "hazırlanıyor…": "sedang disiapkan…",
     "karakter kaydedildi.": "karakter disimpan.",
     "Tamamlandı:": "Selesai:",
-    "dosyası olarak kaydedildi.": "disimpan sebagai file terpisah.",
+    "dosyası olarak kaydedildi.": "terpisah.",
     "Reklam yanıtı alınamadı. Tekrar deneyebilirsin.": "Tidak ada respons iklan. Silakan coba lagi.",
     "Reklam tamamlanmadı. Karakter üretimi başlatılmadı.": "Iklan belum selesai. Pembuatan karakter tidak dimulai.",
-    "Toplu üretim durdu:": "Pembuatan massal dihentikan:"
+    "Toplu üretim durdu:": "Pembuatan massal dihentikan:",
+    "topluluğu için karakter oluşturuluyor…": "karakter komunitas sedang dibuat…",
+    "Her karakter ayrı": "Setiap karakter disimpan sebagai file",
+    "Uygun plaj modeli bulunmayan parçalar giydirilmedi:": "Item tanpa model pantai yang sesuai tidak dikenakan:",
+    "Bazı kıyafet türlerinde bu temaya özel model bulunamadığı için genel gardıroptan seçim yapıldı:": "Lemari pakaian umum digunakan jika model khusus tema tidak tersedia:",
+    "Temaya uygun 3B model kullanılan parçalar:": "Item yang menggunakan model 3D sesuai tema:",
+    "Bu tema için özel 3B kıyafet eşleşmesi bulunamadı; genel rastgele gardırop kullanıldı.": "Tidak ditemukan pakaian 3D khusus untuk tema ini; lemari pakaian acak umum digunakan."
   }
 };
   Object.assign(phrases, communityPhrases.en);
