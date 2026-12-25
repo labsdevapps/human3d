@@ -5,6 +5,8 @@ import { resolveCommunityTheme } from './community-themes.js';
 
 const $ = selector => document.querySelector(selector);
 let running = false;
+let pendingCommunityKey = '';
+let pendingCommunityAds = 0;
 
 const themeSelect = $('#communityTheme');
 const customName = $('#communityCustomName');
@@ -38,6 +40,11 @@ $('#communityCreate').addEventListener('click', async () => {
   }
 
   const requiredAds = count === 1 ? 1 : count === 2 ? 2 : count <= 10 ? 3 : count <= 20 ? 5 : count <= 30 ? 7 : count <= 50 ? 10 : count <= 75 ? 15 : 20;
+  const creditKey = [count, theme.id, theme.name, $('#communityFormat').value].join('|');
+  if (pendingCommunityKey !== creditKey) {
+    pendingCommunityKey = creditKey;
+    pendingCommunityAds = 0;
+  }
   const button = $('#communityCreate');
   const progress = $('#communityProgress');
   if (!window.AndroidBridge?.requestCommunityRewardedAd) {
@@ -50,7 +57,7 @@ $('#communityCreate').addEventListener('click', async () => {
   themeSelect.disabled = true;
   customName.disabled = true;
   try {
-    for (let ad = 1; ad <= requiredAds; ad++) {
+    for (let ad = pendingCommunityAds + 1; ad <= requiredAds; ad++) {
       progress.textContent = `Ödüllü reklam ${ad} / ${requiredAds} tamamlanmalı. Reklam tamamlanmadan karakterler oluşturulmaz.`;
       const rewarded = await new Promise(resolve => {
         let settled = false;
@@ -73,6 +80,7 @@ $('#communityCreate').addEventListener('click', async () => {
         toast(progress.textContent);
         return;
       }
+      pendingCommunityAds = ad;
     }
   } finally {
     if (running) {
@@ -165,6 +173,8 @@ $('#communityCreate').addEventListener('click', async () => {
       : ' Bu tema için özel 3B kıyafet eşleşmesi bulunamadı; genel rastgele gardırop kullanıldı.';
     toast(`${completed} karakter ${theme.name} topluluğu olarak kaydedildi.`);
     progress.textContent = `Tamamlandı: ${completed} / ${count}. Her karakter ayrı ${extension.toUpperCase()} dosyası olarak kaydedildi.${matchNote}${fallbackNote}`;
+    pendingCommunityKey = '';
+    pendingCommunityAds = 0;
   } catch (error) {
     const message = error?.message || String(error);
     progress.textContent = `İşlem ${current}. karakterde durdu. Tamamlanan: ${completed}. Hata: ${message}`;
