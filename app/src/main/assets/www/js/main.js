@@ -730,7 +730,8 @@ const firstCloth = (kind, gender) => {
             // Plaj: ayakkabı/şapka yok. Kadınlarda mayo/bikini/askılı + kısa alt;
             // erkeklerde yalnızca deniz şortu/kısa şort, üst giyim yok.
             o.suit = pickThemeClothing('suit');
-            o.pants = pickThemeClothing('pants');
+            const onePieceModels = ['elvs_vintage_swimwear1_50s_strapless', 'mindfront_f_one-piece_swimsuit_01', 'punkduck_one_piece_bikini01'];
+            o.pants = onePieceModels.includes(o.suit) ? 'none' : pickThemeClothing('pants');
             o.shoes = 'none';
             o.hat = 'none';
           } else {
