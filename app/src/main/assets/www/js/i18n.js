@@ -133,7 +133,7 @@
     }
   };
 
-  const communityPhrases = const communityPhrases = {
+  const communityPhrases = {
   "en": {
     "Language / Dil": "Language",
     "Topluluk konsepti": "Community theme",
