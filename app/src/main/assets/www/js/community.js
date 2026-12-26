@@ -38,6 +38,8 @@ $('#communityCreate').addEventListener('click', async () => {
     return;
   }
 
+  const button = $('#communityCreate');
+  const progress = $('#communityProgress');
   running = true;
   const randomButton = $('#randomChar');
   button.disabled = true;
