@@ -6,8 +6,6 @@ import { resolveCommunityTheme } from './community-themes.js';
 const $ = selector => document.querySelector(selector);
 const t = value => window.MH_I18N?.translate(value) || value;
 let running = false;
-let pendingCommunityKey = '';
-let pendingCommunityAds = 0;
 
 const themeSelect = $('#communityTheme');
 const customName = $('#communityCustomName');
@@ -38,59 +36,6 @@ $('#communityCreate').addEventListener('click', async () => {
     toast(t('Özel topluluk için bir ad yazmalısın.'));
     customName.focus();
     return;
-  }
-
-  const requiredAds = count === 1 ? 1 : count === 2 ? 2 : count <= 10 ? 3 : count <= 20 ? 5 : count <= 30 ? 7 : count <= 50 ? 10 : count <= 75 ? 15 : 20;
-  const creditKey = [count, theme.id, theme.name, $('#communityFormat').value].join('|');
-  if (pendingCommunityKey !== creditKey) {
-    pendingCommunityKey = creditKey;
-    pendingCommunityAds = 0;
-  }
-  const button = $('#communityCreate');
-  const progress = $('#communityProgress');
-  if (!window.AndroidBridge?.requestCommunityRewardedAd) {
-    toast(t('Ödüllü reklam sistemi kullanılamıyor. Topluluk oluşturulmadı.'));
-    return;
-  }
-  running = true;
-  button.disabled = true;
-  input.disabled = true;
-  themeSelect.disabled = true;
-  customName.disabled = true;
-  try {
-    for (let ad = pendingCommunityAds + 1; ad <= requiredAds; ad++) {
-      progress.textContent = t(`Ödüllü reklam ${ad} / ${requiredAds} tamamlanmalı. Reklam tamamlanmadan karakterler oluşturulmaz.`);
-      const rewarded = await new Promise(resolve => {
-        let settled = false;
-        window.onCommunityRewardResult = (earned, message) => {
-          if (settled) return;
-          settled = true;
-          window.onCommunityRewardResult = null;
-          resolve({ earned: !!earned, message: message || '' });
-        };
-        window.AndroidBridge.requestCommunityRewardedAd();
-        setTimeout(() => {
-          if (settled) return;
-          settled = true;
-          window.onCommunityRewardResult = null;
-          resolve({ earned: false, message: t('Reklam yanıtı alınamadı. Tekrar deneyebilirsin.') });
-        }, 180000);
-      });
-      if (!rewarded.earned) {
-        progress.textContent = rewarded.message || t('Reklam tamamlanmadı. Karakter üretimi başlatılmadı.');
-        toast(progress.textContent);
-        return;
-      }
-      pendingCommunityAds = ad;
-    }
-  } finally {
-    if (running) {
-      running = false;
-      button.disabled = false;
-      input.disabled = false;
-      themeSelect.disabled = false;
-      customName.disabled = false;
-    }
   }
 
   running = true;
@@ -174,8 +119,6 @@ $('#communityCreate').addEventListener('click', async () => {
       : ' Bu tema için özel 3B kıyafet eşleşmesi bulunamadı; genel rastgele gardırop kullanıldı.';
     toast(t(`${completed} karakter ${t(theme.name)} topluluğu olarak kaydedildi.`));
     progress.textContent = t(`Tamamlandı: ${completed} / ${count}. Her karakter ayrı ${extension.toUpperCase()} dosyası olarak kaydedildi.${matchNote}${fallbackNote}`);
-    pendingCommunityKey = '';
-    pendingCommunityAds = 0;
   } catch (error) {
     const message = error?.message || String(error);
     progress.textContent = t(`İşlem ${current}. karakterde durdu. Tamamlanan: ${completed}. Hata: ${message}`);
