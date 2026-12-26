@@ -407,18 +407,8 @@ function bindRange(id, fn) { $(id).addEventListener('input', e => { fn(+e.target
         toast(msg + (ids.length ? ` (${ids.length} hareket)` : ' (hareketsiz)'));
       } catch (e) { err(e); } finally { btns.forEach(x => x.disabled = false); }
     };
-    const AB = window.AndroidBridge;
-    window.onAdInfo = m => toast(m);
-    window.onExportGranted = k => Promise.resolve(doExport(k)).then(() => { try { AB.showInterstitial(); } catch (e) {} });
-    const gated = k => (AB && AB.requestExport) ? AB.requestExport(k) : doExport(k);
-    $('#export').onclick = () => gated('glb');
-    $('#exportGltf').onclick = () => gated('gltf');
-    const pb = $('#privBtn'), ab = $('#aboutBtn');
-    const privSync = () => { try { if (pb && AB && AB.privacyRequired) pb.hidden = !AB.privacyRequired(); } catch (e) {} };
-    if (pb) pb.onclick = () => { try { AB.showPrivacyOptions(); } catch (e) {} };
-    if (ab) ab.addEventListener('click', privSync);
-    if ($('#adFreeBtn')) $('#adFreeBtn').onclick = () => AB && AB.watchForAdFree && AB.watchForAdFree();
-    if ($('#adFreeExp')) $('#adFreeExp').onclick = () => AB && AB.offerRewardedInterstitial && AB.offerRewardedInterstitial();
+    $('#export').onclick = () => doExport('glb');
+    $('#exportGltf').onclick = () => doExport('gltf');
     
     /* panel yüksekliği ve sekmeler: js/ui.js */
     addEventListener('resize', syncInset);
