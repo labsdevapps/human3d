@@ -38,6 +38,4 @@ dependencies {
     // Play Console flagged old transitive AndroidX versions; pin current stable releases.
     implementation 'androidx.activity:activity:1.13.1'
     implementation 'androidx.fragment:fragment:1.9.2'
-    implementation 'com.google.android.gms:play-services-ads:24.4.0'
-    implementation 'com.google.android.ump:user-messaging-platform:3.2.0'
 }
