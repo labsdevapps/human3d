@@ -251,7 +251,6 @@ span.thumb{display:grid;place-items:center;font-size:24px}
     <button type="button" id="accAll">Hepsini göster</button>
   </section>
 
-  <div id="adRow" style="display:flex;gap:6px;padding:6px 12px"><button type="button" id="adFreeExp" style="flex:1;padding:9px;border:1px solid #3a424d;border-radius:10px;background:none;color:#e6e9ee;font-size:12px">Reklam izle: 10 dk serbest kaydet</button><button type="button" id="adFreeBtn" style="flex:1;padding:9px;border:1px solid #3a424d;border-radius:10px;background:none;color:#e6e9ee;font-size:12px">3 reklam = 60 dk reklamsız</button></div>
   <div id="foot"><button id="export"><b>KAYDET</b><small>(.GLB)</small></button><button id="exportGltf"><b>KAYDET</b><small>(.GLTF)</small></button></div>
 </div>
 <div id="cam"><div class="cb"><button type="button" id="faceFocus" aria-label="Yüze odaklan" title="Yüze odaklan">◎</button><span>Yüz</span></div><div class="cb"><button type="button" id="camReset" aria-label="Kamerayı sıfırla" title="Kamerayı sıfırla">⟲</button><span>Kamera</span></div><div class="cb"><button type="button" id="saveChar" aria-label="Karakteri kaydet" title="Karakteri kaydet"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg></button><span>Kaydet</span></div></div>
@@ -288,7 +287,6 @@ span.thumb{display:grid;place-items:center;font-size:24px}
       <div class="hint">Her karakter ayrı oluşturulur, Kaydedilenler'e eklenir ve telefona ayrı dosya olarak kaydedilir.</div>
       <label for="communityCount">Karakter sayısı <span>1–100 karakter</span></label>
       <input id="communityCount" type="number" min="1" max="100" step="1" value="15" inputmode="numeric" style="width:100%;margin:6px 0 6px;padding:12px;border:1px solid #3a424d;border-radius:10px;background:#1c2128;color:var(--fg);font-size:17px">
-      <div id="communityAdCost" class="hint">Bu üretim için 5 ödüllü reklam gerekir.</div>
       <label for="communityFormat">Dışa aktarma biçimi</label>
       <select id="communityFormat" style="width:100%;margin:6px 0 10px;padding:12px;border:1px solid #3a424d;border-radius:10px;background:#1c2128;color:var(--fg);font-size:16px"><option value="glb">GLB (.glb)</option><option value="gltf">glTF (.gltf)</option></select>
       <button type="button" id="communityCreate" style="width:100%;padding:12px;border:0;border-radius:10px;background:var(--acc);color:white;font-size:15px">Karakterleri oluştur</button>
@@ -304,7 +302,6 @@ span.thumb{display:grid;place-items:center;font-size:24px}
       <p>Bu kıyafetler uygulama için dönüştürülerek değiştirilmiştir (model biçimi ve doku renkleri).</p>
       <p><b>Lisanslar</b><br>creativecommons.org/licenses/by/4.0/<br>creativecommons.org/licenses/by/3.0/</p>
       <p><b>Yazılım</b><br>three.js — © Three.js Authors, MIT lisansı.</p>
-      <button type="button" id="privBtn" hidden style="width:100%;padding:10px;margin:0 0 8px;border:1px solid #3a424d;border-radius:10px;background:none;color:#e6e9ee;font-size:13px">Reklam gizliliği seçenekleri</button>
     </div>
     <button type="button" id="aboutBtn" aria-expanded="false" aria-controls="aboutText">ⓘ Hakkında</button>
   </div>
